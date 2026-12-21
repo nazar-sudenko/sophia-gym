@@ -355,13 +355,13 @@
       const vals = pts.map(val);
       const lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), span = Math.max(hi - lo, 1);
       const W = 326, x0 = 44, x1 = 314;
-      const xy = pts.map(function (p, i) { return { x: pts.length === 1 ? (x0 + x1) / 2 : x0 + i * (x1 - x0) / (pts.length - 1), y: 120 - ((val(p) - lo) / span) * 100 }; });
+      const xy = pts.map(function (p, i) { return { x: pts.length === 1 ? (x0 + x1) / 2 : x0 + i * (x1 - x0) / (pts.length - 1), y: hi === lo ? 20 : 120 - ((val(p) - lo) / span) * 100 }; });
       const path = xy.map(function (p, i) { return (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join(' ');
       html += '<section class="card stack"><div class="between"><h2 class="sub muted">Your trend</h2><span class="small muted">Last ' + pts.length + (pts.length === 1 ? ' session' : ' sessions') + '</span></div>' +
         '<div class="row" style="align-items:baseline"><span class="big-num">' + vals[idx] + ' ' + unit + '</span><span class="muted" style="font-size:13px">' + shortDay(pts[idx].at) + '</span></div>' +
         '<svg class="chart" viewBox="0 0 ' + W + ' 150" role="img" aria-label="' + esc(e.name) + ' from ' + lo + ' to ' + hi + ' ' + unit + '">' +
         '<line x1="0" y1="20" x2="' + W + '" y2="20" stroke="#241E31"/><line x1="0" y1="70" x2="' + W + '" y2="70" stroke="#241E31"/><line x1="0" y1="120" x2="' + W + '" y2="120" stroke="#3A3150"/>' +
-        '<text x="0" y="14" fill="#A79CC4" font-size="10">' + hi + ' ' + unit + '</text><text x="0" y="114" fill="#A79CC4" font-size="10">' + lo + ' ' + unit + '</text>' +
+        '<text x="0" y="14" fill="#A79CC4" font-size="10">' + hi + ' ' + unit + '</text>' + (hi !== lo ? '<text x="0" y="114" fill="#A79CC4" font-size="10">' + lo + ' ' + unit + '</text>' : '') +
         '<path d="' + path + '" fill="none" stroke="#A78BFA" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
         xy.map(function (p, i) { return '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (i === idx ? 6 : 4) + '" fill="#A78BFA" stroke="#15121E" stroke-width="2"/><rect x="' + (p.x - 18) + '" y="0" width="36" height="140" fill="transparent" data-act="prog-pt" data-v="' + i + '" style="cursor:pointer"/>'; }).join('') +
         '<text x="' + xy[0].x + '" y="140" fill="#A79CC4" font-size="10" text-anchor="middle">' + shortDay(pts[0].at) + '</text>' +
