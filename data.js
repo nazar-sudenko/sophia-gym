@@ -55,7 +55,8 @@ const EXERCISES = [
   { id: 'kb-snatch', name: 'Kettlebell snatch', targets: ['Shoulders', 'Glutes', 'Legs'], energy: 3, equip: 'Kettlebell', kind: 'weight' },
   { id: 'skier', name: 'Skier', targets: ['Shoulders', 'Back'], energy: 2, equip: 'Rear delts', kind: 'weight' },
   // Arms
-  { id: 'bicep-curl', name: 'Bicep curl', targets: ['Arms'], energy: 3, equip: 'Dumbbell', kind: 'weight' },
+  { id: 'barbell-curl', name: 'Barbell bicep curl', targets: ['Arms'], energy: 3, equip: 'Barbell', kind: 'weight' },
+  { id: 'bicep-curl', name: 'Dumbbell bicep curl', targets: ['Arms'], energy: 3, equip: 'Dumbbell', kind: 'weight' },
   { id: 'hammer-curl', name: 'Hammer curl', targets: ['Arms'], energy: 2, equip: 'Dumbbell', kind: 'weight' },
   { id: 'tricep-pushdown', name: 'Tricep pushdown', targets: ['Arms'], energy: 3, equip: 'Cable', kind: 'weight' },
   { id: 'tricep-ext', name: 'Overhead tricep extension', targets: ['Arms'], energy: 3, equip: 'Dumbbell', kind: 'weight' },

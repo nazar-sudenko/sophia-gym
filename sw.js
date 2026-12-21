@@ -1,5 +1,5 @@
 // Keeps the app working offline. Bump VERSION when files change.
-const VERSION = 'sophi-gym-v16';
+const VERSION = 'sophi-gym-v17';
 const FILES = ['./', 'index.html', 'app.css', 'app.js', 'data.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
