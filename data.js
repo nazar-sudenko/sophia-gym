@@ -11,17 +11,19 @@ const EXERCISES = [
   { id: 'deadlift', name: 'Deadlift', targets: ['Back', 'Legs', 'Glutes'], energy: 3, equip: 'Barbell', kind: 'weight' },
   { id: 'squat', name: 'Squat', targets: ['Legs', 'Glutes'], energy: 3, equip: 'Barbell', kind: 'weight' },
   { id: 'bulgarian', name: 'Bulgarian split squat', targets: ['Legs', 'Glutes'], energy: 3, equip: 'Dumbbell', kind: 'weight' },
-  { id: 'goblet-squat', name: 'Goblet squat', targets: ['Legs', 'Glutes'], energy: 2, equip: 'Dumbbell', kind: 'weight' },
-  { id: 'leg-press', name: 'Leg press', targets: ['Legs', 'Glutes'], energy: 2, equip: 'Machine', kind: 'weight' },
-  { id: 'walking-lunge', name: 'Walking lunge', targets: ['Legs', 'Glutes'], energy: 2, equip: 'Dumbbell', kind: 'weight' },
+  { id: 'goblet-squat', name: 'Goblet squat', targets: ['Legs', 'Glutes'], energy: 3, equip: 'Dumbbell', kind: 'weight' },
+  { id: 'leg-press', name: 'Leg press', targets: ['Legs', 'Glutes'], energy: 3, equip: 'Machine', kind: 'weight' },
+  { id: 'hex-squat', name: 'Hex bar squat', targets: ['Legs', 'Glutes'], energy: 3, equip: 'Hex bar', kind: 'weight' },
+  { id: 'single-leg-rdl', name: 'Single-leg RDL', targets: ['Glutes', 'Legs'], energy: 2, equip: 'Kettlebell', kind: 'weight' },
+  { id: 'reverse-lunge', name: 'Supported reverse lunge', targets: ['Legs', 'Glutes'], energy: 2, equip: 'One leg at a time, holding on', kind: 'weight' },
   { id: 'step-up', name: 'Step-up', targets: ['Legs', 'Glutes'], energy: 2, equip: 'Dumbbell', kind: 'weight' },
-  { id: 'smith-squat', name: 'Smith machine squat', targets: ['Legs', 'Glutes'], energy: 2, equip: 'Machine', kind: 'weight' },
+  { id: 'smith-squat', name: 'Smith machine squat', targets: ['Legs', 'Glutes'], energy: 3, equip: 'Machine', kind: 'weight' },
   { id: 'glute-bridge', name: 'Glute bridge', targets: ['Glutes'], energy: 1, equip: 'Bodyweight', kind: 'body' },
   { id: 'cable-kickback', name: 'Cable kickback', targets: ['Glutes'], energy: 2, equip: 'Cable', kind: 'weight' },
   { id: 'hip-abduction', name: 'Hip abduction', targets: ['Glutes'], energy: 1, equip: 'Machine', kind: 'weight' },
   { id: 'hip-adduction', name: 'Hip adduction', targets: ['Legs'], energy: 1, equip: 'Machine', kind: 'weight' },
   { id: 'leg-curl', name: 'Leg curl', targets: ['Legs'], energy: 1, equip: 'Machine', kind: 'weight' },
-  { id: 'leg-extension', name: 'Leg extension', targets: ['Legs'], energy: 1, equip: 'Machine', kind: 'weight' },
+  { id: 'leg-extension', name: 'Leg extension', targets: ['Legs'], energy: 2, equip: 'Machine', kind: 'weight' },
   { id: 'calf-raise', name: 'Calf raise', targets: ['Legs'], energy: 1, equip: 'Machine', kind: 'weight' },
   // Back
   { id: 'pull-up', name: 'Assisted pull-up', targets: ['Back', 'Arms'], energy: 3, equip: 'Machine', kind: 'weight' },
@@ -68,7 +70,7 @@ const WORKOUTS = [
   { id: 'full-a', name: 'Full body A', tag: 'Full body', mins: 50, plan: [
     ['hip-thrust', 4, '10'], ['goblet-squat', 3, '10'], ['lat-pulldown', 3, '10'], ['shoulder-press', 3, '10'], ['cable-kickback', 3, '12'], ['dead-bug', 3, '12'] ] },
   { id: 'full-b', name: 'Full body B', tag: 'Full body', mins: 50, plan: [
-    ['rdl', 4, '8'], ['walking-lunge', 3, '12'], ['seated-row', 3, '10'], ['db-press', 3, '10'], ['hip-abduction', 3, '15'], ['plank', 3, '45 sec'] ] },
+    ['rdl', 4, '8'], ['reverse-lunge', 3, '10'], ['seated-row', 3, '10'], ['db-press', 3, '10'], ['hip-abduction', 3, '15'], ['plank', 3, '45 sec'] ] },
   { id: 'glutes', name: 'Glutes & hamstrings', tag: 'Glutes', mins: 50, plan: [
     ['rdl', 4, '8'], ['hip-thrust', 4, '10'], ['bulgarian', 3, '10'], ['cable-kickback', 3, '12'], ['hip-abduction', 3, '15'] ] },
   { id: 'upper', name: 'Upper body', tag: 'Upper', mins: 45, plan: [
