@@ -43,6 +43,7 @@ const EXERCISES = [
   { id: 'chest-press', name: 'Chest press machine', targets: ['Chest', 'Arms'], energy: 2, equip: 'Machine', kind: 'weight' },
   { id: 'push-up', name: 'Push-up', targets: ['Chest', 'Arms'], energy: 2, equip: 'Bodyweight', kind: 'body' },
   { id: 'chest-fly', name: 'Chest fly machine', targets: ['Chest'], energy: 1, equip: 'Machine', kind: 'weight' },
+  { id: 'dips', name: 'Dips', targets: ['Chest', 'Arms'], energy: 3, equip: 'Dip bars or machine', kind: 'body' },
   { id: 'cable-fly', name: 'Cable chest fly', targets: ['Chest'], energy: 2, equip: 'Cable', kind: 'weight' },
   { id: 'incline-db-press', name: 'Incline dumbbell press', targets: ['Chest', 'Shoulders', 'Arms'], energy: 3, equip: 'Dumbbell', kind: 'weight' },
   // Shoulders
