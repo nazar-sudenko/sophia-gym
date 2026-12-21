@@ -36,7 +36,7 @@ const EXERCISES = [
   { id: 'shrug', name: 'Shrugs', targets: ['Back', 'Shoulders'], energy: 1, equip: 'Dumbbell', kind: 'weight' },
   { id: 'db-row', name: 'One-arm dumbbell row', targets: ['Back'], energy: 2, equip: 'Dumbbell', kind: 'weight' },
   { id: 'back-ext', name: 'Back extension', targets: ['Back'], energy: 1, equip: 'Bench', kind: 'body' },
-  { id: 'face-pull', name: 'Face pull', targets: ['Back', 'Shoulders'], energy: 1, equip: 'Cable', kind: 'weight' },
+  { id: 'face-pull', name: 'Face pull', targets: ['Shoulders', 'Back'], energy: 2, equip: 'Cable', kind: 'weight' },
   // Chest
   { id: 'bench-press', name: 'Bench press', targets: ['Chest', 'Arms'], energy: 3, equip: 'Barbell', kind: 'weight' },
   { id: 'db-press', name: 'Dumbbell chest press', targets: ['Chest', 'Arms'], energy: 2, equip: 'Dumbbell', kind: 'weight' },
@@ -47,10 +47,13 @@ const EXERCISES = [
   { id: 'cable-fly', name: 'Cable chest fly', targets: ['Chest'], energy: 2, equip: 'Cable', kind: 'weight' },
   { id: 'incline-db-press', name: 'Incline dumbbell press', targets: ['Chest', 'Shoulders', 'Arms'], energy: 3, equip: 'Dumbbell', kind: 'weight' },
   // Shoulders
-  { id: 'shoulder-press', name: 'Shoulder press', targets: ['Shoulders', 'Arms'], energy: 2, equip: 'Dumbbell', kind: 'weight' },
-  { id: 'arnold-press', name: 'Arnold press', targets: ['Shoulders'], energy: 2, equip: 'Dumbbell', kind: 'weight' },
-  { id: 'lateral-raise', name: 'Lateral raise', targets: ['Shoulders'], energy: 1, equip: 'Dumbbell', kind: 'weight' },
-  { id: 'rear-delt', name: 'Rear delt fly', targets: ['Shoulders', 'Back'], energy: 1, equip: 'Dumbbell', kind: 'weight' },
+  { id: 'shoulder-press', name: 'Dumbbell shoulder press', targets: ['Shoulders', 'Arms'], energy: 3, equip: 'Dumbbell', kind: 'weight' },
+  { id: 'arnold-press', name: 'Arnold press', targets: ['Shoulders'], energy: 3, equip: 'Dumbbell', kind: 'weight' },
+  { id: 'lateral-raise', name: 'Lateral raise', targets: ['Shoulders'], energy: 3, equip: 'Dumbbell', kind: 'weight' },
+  { id: 'cable-lateral', name: 'Cable lateral raise', targets: ['Shoulders'], energy: 3, equip: 'Cable', kind: 'weight' },
+  { id: 'barbell-ohp', name: 'Barbell shoulder press', targets: ['Shoulders', 'Arms'], energy: 3, equip: 'Barbell', kind: 'weight' },
+  { id: 'kb-snatch', name: 'Kettlebell snatch', targets: ['Shoulders', 'Glutes', 'Legs'], energy: 3, equip: 'Kettlebell', kind: 'weight' },
+  { id: 'skierg', name: 'SkiErg', targets: ['Shoulders', 'Cardio', 'Back'], energy: 2, equip: 'Machine', kind: 'cardio' },
   // Arms
   { id: 'bicep-curl', name: 'Bicep curl', targets: ['Arms'], energy: 1, equip: 'Dumbbell', kind: 'weight' },
   { id: 'hammer-curl', name: 'Hammer curl', targets: ['Arms'], energy: 1, equip: 'Dumbbell', kind: 'weight' },
