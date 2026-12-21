@@ -6,8 +6,8 @@
 // (Sports Medicine 2026): growth levels off around 11 counted sets per muscle per session.
 
 const MUSCLES = {
-  glutes:     { name: 'Glutes',       limit: 12 },
-  sideglutes: { name: 'Side glutes',  limit: 6 },
+  glutes:     { name: 'Glutes',       limit: 14 }, // she loves glutes: a bit more room than Nippard's 12
+  sideglutes: { name: 'Side glutes',  limit: 8 },
   quads:      { name: 'Quads',        limit: 12 },
   hamstrings: { name: 'Hamstrings',   limit: 8 },
   adductors:  { name: 'Inner thighs', limit: 6 },

@@ -102,6 +102,101 @@
     return b;
   }
 
+
+  // ---------- Body load ----------
+  const TARGET_MUSCLES = { Glutes: ['glutes'], Legs: ['quads'], Back: ['lats'], Chest: ['chest'], Shoulders: ['shoulders'], Arms: ['biceps', 'triceps'], Core: ['abs'], Cardio: [] };
+  function loadsOf(exId) {
+    if (LOADS[exId]) return LOADS[exId];
+    const e = ex(exId);
+    if (e.kind === 'cardio') return { p: [], s: [] };
+    const p = []; e.targets.forEach(function (t) { (TARGET_MUSCLES[t] || []).forEach(function (m) { if (p.indexOf(m) < 0) p.push(m); }); });
+    return { p: p, s: [] };
+  }
+  // Every set row counts, so she can plan before she lifts: 1 for main muscles, 0.5 for helpers.
+  function workoutLoad(w) {
+    const load = {};
+    if (!w) return load;
+    w.items.forEach(function (it) {
+      if (it.cardio) return;
+      const n = it.sets.length, l = loadsOf(it.exId);
+      l.p.forEach(function (m) { load[m] = (load[m] || 0) + n; });
+      l.s.forEach(function (m) { load[m] = (load[m] || 0) + n / 2; });
+    });
+    return load;
+  }
+  const LOAD_COLORS = ['#4ADE80', '#FDE047', '#FB923C', '#F87171'];
+  function loadLevel(m, load) { const v = load[m] || 0, r = v / MUSCLES[m].limit; return !v ? 0 : r >= 1 ? 3 : r >= 0.6 ? 2 : 1; }
+  function loadColor(m, load) { return LOAD_COLORS[loadLevel(m, load)]; }
+  const fmtSets = function (v) { return v % 1 ? v.toFixed(1) : String(v); };
+  function bodySvg(load, w, side) {
+    const c = function (m) { return loadColor(m, load); };
+    const base = '<ellipse cx="70" cy="24" rx="12" ry="14" fill="#1C1826"/><circle cx="70" cy="9" r="8" fill="#2A2238"/><rect x="65" y="36" width="10" height="12" fill="#1C1826"/>' +
+      '<path d="M50 52 Q70 46 90 52 Q96 56 94 70 L90 92 Q86 104 86 114 Q94 132 97 150 L43 150 Q46 132 54 114 Q54 104 50 92 L46 70 Q44 56 50 52 Z" fill="#1C1826"/>' +
+      '<line x1="44" y1="60" x2="36" y2="104" stroke="#1C1826" stroke-width="11" stroke-linecap="round"/><line x1="36" y1="106" x2="31" y2="146" stroke="#1C1826" stroke-width="8" stroke-linecap="round"/>' +
+      '<line x1="96" y1="60" x2="104" y2="104" stroke="#1C1826" stroke-width="11" stroke-linecap="round"/><line x1="104" y1="106" x2="109" y2="146" stroke="#1C1826" stroke-width="8" stroke-linecap="round"/>' +
+      '<path d="M43 146 L69 146 L66 214 Q60 222 54 214 Q42 180 43 146 Z" fill="#1C1826"/><path d="M97 146 L71 146 L74 214 Q80 222 86 214 Q98 180 97 146 Z" fill="#1C1826"/>' +
+      '<path d="M53 216 L66 216 L63 282 L57 282 Q50 250 53 216 Z" fill="#1C1826"/><path d="M87 216 L74 216 L77 282 L83 282 Q90 250 87 216 Z" fill="#1C1826"/>';
+    let m;
+    if (side === 'front') {
+      m = '<path d="M58 14 Q60 34 56 50 L60 50 Q64 36 63 22 Z M82 14 Q80 34 84 50 L80 50 Q76 36 77 22 Z" fill="#2A2238"/>' +
+        '<ellipse cx="47" cy="60" rx="7" ry="7" fill="' + c('shoulders') + '"/><ellipse cx="93" cy="60" rx="7" ry="7" fill="' + c('shoulders') + '"/>' +
+        '<ellipse cx="61" cy="73" rx="9.5" ry="7.5" fill="' + c('chest') + '"/><ellipse cx="79" cy="73" rx="9.5" ry="7.5" fill="' + c('chest') + '"/>' +
+        '<line x1="43" y1="68" x2="37" y2="98" stroke="' + c('biceps') + '" stroke-width="7" stroke-linecap="round"/><line x1="97" y1="68" x2="103" y2="98" stroke="' + c('biceps') + '" stroke-width="7" stroke-linecap="round"/>' +
+        '<line x1="35" y1="112" x2="32" y2="136" stroke="' + c('forearms') + '" stroke-width="5" stroke-linecap="round"/><line x1="105" y1="112" x2="108" y2="136" stroke="' + c('forearms') + '" stroke-width="5" stroke-linecap="round"/>' +
+        '<rect x="63" y="88" width="14" height="38" rx="6" fill="' + c('abs') + '"/>' +
+        '<path d="M54 92 L61 92 L61 124 L57 122 Q52 108 54 92 Z" fill="' + c('obliques') + '"/><path d="M86 92 L79 92 L79 124 L83 122 Q88 108 86 92 Z" fill="' + c('obliques') + '"/>' +
+        '<ellipse cx="56" cy="182" rx="8.5" ry="27" fill="' + c('quads') + '"/><ellipse cx="84" cy="182" rx="8.5" ry="27" fill="' + c('quads') + '"/>' +
+        '<ellipse cx="66" cy="166" rx="3" ry="15" fill="' + c('adductors') + '"/><ellipse cx="74" cy="166" rx="3" ry="15" fill="' + c('adductors') + '"/>';
+    } else {
+      m = '<path d="M58 12 Q70 4 82 12 L84 40 Q70 46 56 40 Z" fill="#2A2238"/>' +
+        '<polygon points="70,48 86,54 82,76 70,84 58,76 54,54" fill="' + c('upperback') + '"/>' +
+        '<ellipse cx="47" cy="60" rx="7" ry="7" fill="' + c('reardelts') + '"/><ellipse cx="93" cy="60" rx="7" ry="7" fill="' + c('reardelts') + '"/>' +
+        '<polygon points="55,80 66,88 65,110 57,102" fill="' + c('lats') + '"/><polygon points="85,80 74,88 75,110 83,102" fill="' + c('lats') + '"/>' +
+        '<line x1="43" y1="68" x2="37" y2="98" stroke="' + c('triceps') + '" stroke-width="7" stroke-linecap="round"/><line x1="97" y1="68" x2="103" y2="98" stroke="' + c('triceps') + '" stroke-width="7" stroke-linecap="round"/>' +
+        '<rect x="63" y="104" width="14" height="22" rx="6" fill="' + c('lowerback') + '"/>' +
+        '<ellipse cx="47" cy="138" rx="4.5" ry="10" fill="' + c('sideglutes') + '"/><ellipse cx="93" cy="138" rx="4.5" ry="10" fill="' + c('sideglutes') + '"/>' +
+        '<ellipse cx="59" cy="151" rx="11.5" ry="13" fill="' + c('glutes') + '"/><ellipse cx="81" cy="151" rx="11.5" ry="13" fill="' + c('glutes') + '"/>' +
+        '<ellipse cx="56" cy="192" rx="8.5" ry="21" fill="' + c('hamstrings') + '"/><ellipse cx="84" cy="192" rx="8.5" ry="21" fill="' + c('hamstrings') + '"/>' +
+        '<ellipse cx="58" cy="240" rx="5.5" ry="17" fill="' + c('calves') + '"/><ellipse cx="82" cy="240" rx="5.5" ry="17" fill="' + c('calves') + '"/>';
+    }
+    return '<svg width="' + w + '" height="' + Math.round(w * 300 / 140) + '" viewBox="0 0 140 300" aria-hidden="true">' + base + m + '</svg>';
+  }
+  function legendHtml() {
+    return '<div class="row small" style="flex-wrap:wrap;gap:10px;color:var(--muted);font-size:11px">' + [['Ready', 0], ['Working', 1], ['Almost done', 2], ['At limit', 3]].map(function (x) {
+      return '<span class="row" style="gap:5px"><i style="width:10px;height:10px;border-radius:3px;background:' + LOAD_COLORS[x[1]] + '"></i>' + x[0] + '</span>'; }).join('') + '</div>';
+  }
+  function loadBars(load, max) {
+    const ms = Object.keys(load).sort(function (a, b) { return load[b] / MUSCLES[b].limit - load[a] / MUSCLES[a].limit; });
+    return ms.slice(0, max || ms.length).map(function (m) {
+      const r = load[m] / MUSCLES[m].limit;
+      return '<div class="stack" style="gap:4px"><div class="between small"><span style="font-weight:600">' + MUSCLES[m].name + '</span><span style="color:' + (r >= 1 ? '#FCA5A5' : 'var(--soft)') + ';font-weight:600">' + fmtSets(load[m]) + ' / ' + MUSCLES[m].limit + '</span></div>' +
+        '<div style="height:6px;border-radius:3px;background:#241E31;overflow:hidden"><div style="height:6px;border-radius:3px;width:' + Math.min(100, r * 100) + '%;background:' + loadColor(m, load) + '"></div></div></div>';
+    }).join('');
+  }
+  function bodyCard(w) {
+    const load = workoutLoad(w);
+    const n = Object.keys(load).length;
+    const label = 'Body load: ' + (n ? Object.keys(load).map(function (m) { return MUSCLES[m].name + ' ' + fmtSets(load[m]) + ' of ' + MUSCLES[m].limit; }).join(', ') : 'every muscle is ready');
+    return '<button class="card" data-act="body" style="flex-direction:column;gap:10px;padding:12px 14px" aria-label="' + esc(label) + '. Open the full body view">' +
+      '<div class="between" style="width:100%"><span class="label">Body load</span><span class="small" style="color:var(--soft)">See all</span></div>' +
+      '<div class="row" style="width:100%;align-items:flex-start;gap:12px"><div class="row" style="gap:2px;flex-shrink:0">' + bodySvg(load, 56, 'front') + bodySvg(load, 56, 'back') + '</div>' +
+      '<div class="stack grow" style="gap:8px;text-align:left">' + (n ? loadBars(load, 4) : '<span class="small muted">Everything is green and ready. Add exercises and watch the muscles fill up.</span>') + '</div></div></button>';
+  }
+  function bodySheet() {
+    const load = workoutLoad(S.active);
+    return '<div class="sheet-bg" data-act="close-sheet"><div class="sheet" role="dialog" aria-modal="true" aria-label="Body load" style="max-height:90dvh;overflow-y:auto">' +
+      '<div class="between"><h2 class="title" style="font-size:30px">Body load</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">' + ICON.close + '</button></div>' +
+      '<div class="row" style="justify-content:space-around"><div class="stack" style="align-items:center;gap:4px">' + bodySvg(load, 120, 'front') + '<span class="small muted">Front</span></div>' +
+      '<div class="stack" style="align-items:center;gap:4px">' + bodySvg(load, 120, 'back') + '<span class="small muted">Back</span></div></div>' + legendHtml() +
+      '<span class="small muted">Each set counts 1 for the main muscle and ½ for helpers. The limit is roughly where extra sets stop helping that muscle grow.</span>' +
+      '<div class="stack" style="gap:10px">' + (Object.keys(load).length ? loadBars(load) : '<span class="small muted">Nothing worked yet.</span>') + '</div></div></div>';
+  }
+  function muscleLine(exId) {
+    const l = loadsOf(exId), load = workoutLoad(S.active);
+    const dot = function (m, half) { return '<span class="row" style="gap:4px;display:inline-flex"><i style="width:8px;height:8px;border-radius:50%;background:' + loadColor(m, load) + '"></i>' + MUSCLES[m].name + (half ? ' ½' : '') + '</span>'; };
+    return l.p.map(function (m) { return dot(m); }).concat(l.s.map(function (m) { return dot(m, true); })).join('');
+  }
+
   // ---------- Routing ----------
   let ui = { target: 'All', energy: 'Any', q: '', progTarget: 'All', pq: '', ideaTab: 'All', progEx: null, progIdx: null, sheet: null, summary: null };
   function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
@@ -165,6 +260,7 @@
       '<div class="topbar"><a class="icon-btn" href="#/home" aria-label="Back to home">' + ICON.back + '</a>' +
       '<div class="stack" style="gap:2px;align-items:center"><span class="eyebrow" style="font-size:11px">' + esc(w.name || 'Workout in progress') + '</span><span class="timer" id="timer">' + clock(w) + '</span></div>' +
       '<button class="btn" style="height:44px" data-act="finish">Finish</button></div>';
+    html += bodyCard(w);
     if (!w.items.length) html += '<div class="empty">Pick your first exercise to get going.</div>';
     w.items.forEach(function (it, i) { html += exerciseCard(it, i, i === w.items.length - 1); });
     html += '<a class="btn big light" href="#/pick">' + ICON.plus + 'Add exercise ' + (w.items.length + 1) + '</a></main>';
@@ -227,7 +323,10 @@
     const list = filterList();
     return '<span class="small muted" style="padding:0 4px">' + list.length + (list.length === 1 ? ' exercise' : ' exercises') + (ui.energy === 'Any' && list.length > 1 ? ', most energy first' : '') + '</span>' +
       list.map(function (e) {
-        const inner = '<div class="stack grow" style="gap:3px"><span style="font-size:15px;font-weight:600">' + esc(e.name) + '</span><span class="small muted">' + esc(e.targets.join(', ')) + (e.equip ? ' · ' + esc(e.equip) : '') + '</span></div>' +
+        const ml = e.kind === 'cardio' ? '' : muscleLine(e.id);
+        const inner = '<div class="stack grow" style="gap:4px"><span style="font-size:15px;font-weight:600">' + esc(e.name) + '</span>' +
+          (ml ? '<span class="small muted" style="display:flex;flex-wrap:wrap;gap:4px 10px">' + ml + '</span>' : '<span class="small muted">' + esc(e.targets.join(', ')) + '</span>') +
+          (e.equip ? '<span class="small muted">' + esc(e.equip) + '</span>' : '') + '</div>' +
           '<div class="stack" style="gap:4px;align-items:flex-end;flex-shrink:0">' + meter(e.energy) + '<span style="font-size:11px;color:var(--soft)">' + energyName[e.energy] + ' energy</span></div>';
         return picking ? '<button class="card between" data-act="pick" data-id="' + esc(e.id) + '">' + inner + '</button>' : '<div class="card between">' + inner + '</div>';
       }).join('');
@@ -449,6 +548,7 @@
     }
     if (ui.sheet === 'finish') html += finishSheet();
     if (ui.sheet === 'summary') html += summarySheet();
+    if (ui.sheet === 'body' && S.active) html += bodySheet();
     $('#app').innerHTML = html;
     clearInterval(timerId);
     if (parts[0] === 'workout' && S.active) timerId = setInterval(function () { const t = $('#timer'); if (t && S.active) t.textContent = clock(S.active); }, 1000);
@@ -505,7 +605,8 @@
       case 'del-set': S.active.items[i].sets.pop(); save(); keepScroll(render); break;
       case 'remove-ex': S.active.items.splice(i, 1); save(); keepScroll(render); break;
       case 'finish': ui.sheet = 'finish'; render(); break;
-      case 'close-sheet': ui.sheet = null; render(); break;
+      case 'body': ui.sheet = 'body'; keepScroll(render); break;
+      case 'close-sheet': ui.sheet = null; keepScroll(render); break;
       case 'discard': S.active = null; save(); ui.sheet = null; go('#/home'); break;
       case 'finish-save': {
         const w = cleanWorkout(S.active); w.endedAt = Date.now();
