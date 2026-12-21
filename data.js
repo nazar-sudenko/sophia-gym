@@ -77,7 +77,7 @@ const EXERCISES = [
   { id: 'reverse-core-lift', name: 'Reverse core lift', targets: ['Core'], energy: 2, equip: 'Dip station, lift the hips', kind: 'body' },
   // Cardio
   { id: 'stairmaster', name: 'Stairmaster', targets: ['Cardio', 'Legs'], energy: 3, equip: 'Machine', kind: 'cardio' },
-  { id: 'treadmill', name: 'Treadmill', targets: ['Cardio'], energy: 2, equip: 'Machine', kind: 'cardio' },
+  { id: 'treadmill', name: 'Treadmill running', targets: ['Cardio'], energy: 3, equip: 'Machine', kind: 'cardio' },
   { id: 'incline-walk', name: 'Treadmill incline walk', targets: ['Cardio', 'Legs'], energy: 2, equip: 'Machine', kind: 'cardio' },
   { id: 'bike', name: 'Exercise bike', targets: ['Cardio', 'Legs'], energy: 2, equip: 'Machine', kind: 'cardio' },
   { id: 'elliptical', name: 'Elliptical', targets: ['Cardio'], energy: 2, equip: 'Machine', kind: 'cardio' },

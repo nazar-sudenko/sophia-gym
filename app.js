@@ -26,7 +26,14 @@
   const energyName = ['', 'Low', 'Medium', 'High'];
   function allExercises() { return EXERCISES.concat(S.custom); }
   function ex(id) { return allExercises().find(function (e) { return e.id === id; }) || { id: id, name: 'Exercise', targets: [], energy: 1, kind: 'weight', equip: '' }; }
-  function allWorkouts() { return WORKOUTS.concat(S.myWorkouts); }
+  function allWorkouts() {
+    return WORKOUTS.concat(S.myWorkouts).map(function (w) {
+      const plan = w.plan.map(function (p, i) { return { p: p, i: i }; })
+        .sort(function (x, y) { return ex(y.p[0]).energy - ex(x.p[0]).energy || x.i - y.i; })
+        .map(function (x) { return x.p; });
+      return Object.assign({}, w, { plan: plan });
+    });
+  }
   function day(ts) { return new Date(ts).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
   function shortDay(ts) { return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
   function ago(ts) {
