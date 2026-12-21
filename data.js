@@ -31,7 +31,7 @@ const EXERCISES = [
   { id: 'lat-pulldown', name: 'Lat pulldown', targets: ['Back', 'Arms'], energy: 3, equip: 'Cable', kind: 'weight' },
   { id: 'seated-row', name: 'Seated cable row', targets: ['Back'], energy: 3, equip: 'Cable', kind: 'weight' },
   { id: 'one-arm-cable-row', name: 'One-arm seated cable row', targets: ['Back'], energy: 3, equip: 'Cable', kind: 'weight' },
-  { id: 'one-arm-pulldown', name: 'One-arm lat pulldown', targets: ['Back', 'Arms'], energy: 3, equip: 'Cable', kind: 'weight' },
+  { id: 'one-arm-pulldown', name: 'One-arm lat pulldown', targets: ['Back', 'Arms'], energy: 2, equip: 'Cable', kind: 'weight' },
   { id: 'cable-pullover', name: 'Cable pullover', targets: ['Back'], energy: 2, equip: 'Cable', kind: 'weight' },
   { id: 'shrug', name: 'Shrugs', targets: ['Back', 'Shoulders'], energy: 1, equip: 'Dumbbell', kind: 'weight' },
   { id: 'db-row', name: 'One-arm dumbbell row', targets: ['Back'], energy: 2, equip: 'Dumbbell', kind: 'weight' },
