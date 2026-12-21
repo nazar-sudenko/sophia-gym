@@ -13,6 +13,16 @@
     catch (e) { return blank(); }
   }
   let S = load();
+  // Shoulders used to be one group; her own exercises that used it now count front + side delts.
+  S.custom.forEach(function (e) {
+    if (!e.loads) return;
+    ['p', 's'].forEach(function (k) {
+      const i = e.loads[k].indexOf('shoulders');
+      if (i < 0) return;
+      e.loads[k].splice(i, 1, 'frontdelts', 'sidedelts');
+      e.loads[k] = e.loads[k].filter(function (m, n, a) { return a.indexOf(m) === n; });
+    });
+  });
   function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
 
@@ -98,7 +108,7 @@
 
 
   // ---------- Body load ----------
-  const TARGET_MUSCLES = { Glutes: ['glutes'], Legs: ['quads'], Back: ['lats'], Chest: ['chest'], Shoulders: ['shoulders'], Arms: ['biceps', 'triceps'], Core: ['abs'], Cardio: [] };
+  const TARGET_MUSCLES = { Glutes: ['glutes'], Legs: ['quads'], Back: ['lats'], Chest: ['chest'], Shoulders: ['frontdelts', 'sidedelts'], Arms: ['biceps', 'triceps'], Core: ['abs'], Cardio: [] };
   function loadsOf(exId) {
     if (LOADS[exId]) return LOADS[exId];
     const e = ex(exId);
@@ -135,7 +145,8 @@
     let m;
     if (side === 'front') {
       m = '<path d="M58 14 Q60 34 56 50 L60 50 Q64 36 63 22 Z M82 14 Q80 34 84 50 L80 50 Q76 36 77 22 Z" fill="#2A2238"/>' +
-        '<ellipse cx="47" cy="60" rx="7" ry="7" fill="' + c('shoulders') + '"/><ellipse cx="93" cy="60" rx="7" ry="7" fill="' + c('shoulders') + '"/>' +
+        '<ellipse cx="42.5" cy="60" rx="3.6" ry="7" fill="' + c('sidedelts') + '"/><ellipse cx="97.5" cy="60" rx="3.6" ry="7" fill="' + c('sidedelts') + '"/>' +
+        '<ellipse cx="50" cy="61" rx="4.8" ry="7" fill="' + c('frontdelts') + '"/><ellipse cx="90" cy="61" rx="4.8" ry="7" fill="' + c('frontdelts') + '"/>' +
         '<ellipse cx="61" cy="73" rx="9.5" ry="7.5" fill="' + c('chest') + '"/><ellipse cx="79" cy="73" rx="9.5" ry="7.5" fill="' + c('chest') + '"/>' +
         '<line x1="43" y1="68" x2="37" y2="98" stroke="' + c('biceps') + '" stroke-width="7" stroke-linecap="round"/><line x1="97" y1="68" x2="103" y2="98" stroke="' + c('biceps') + '" stroke-width="7" stroke-linecap="round"/>' +
         '<line x1="35" y1="112" x2="32" y2="136" stroke="' + c('forearms') + '" stroke-width="5" stroke-linecap="round"/><line x1="105" y1="112" x2="108" y2="136" stroke="' + c('forearms') + '" stroke-width="5" stroke-linecap="round"/>' +
@@ -146,7 +157,8 @@
     } else {
       m = '<path d="M58 12 Q70 4 82 12 L84 40 Q70 46 56 40 Z" fill="#2A2238"/>' +
         '<polygon points="70,48 86,54 82,76 70,84 58,76 54,54" fill="' + c('upperback') + '"/>' +
-        '<ellipse cx="47" cy="60" rx="7" ry="7" fill="' + c('reardelts') + '"/><ellipse cx="93" cy="60" rx="7" ry="7" fill="' + c('reardelts') + '"/>' +
+        '<ellipse cx="42.5" cy="60" rx="3.6" ry="7" fill="' + c('sidedelts') + '"/><ellipse cx="97.5" cy="60" rx="3.6" ry="7" fill="' + c('sidedelts') + '"/>' +
+        '<ellipse cx="50" cy="61" rx="4.8" ry="7" fill="' + c('reardelts') + '"/><ellipse cx="90" cy="61" rx="4.8" ry="7" fill="' + c('reardelts') + '"/>' +
         '<polygon points="55,80 66,88 65,110 57,102" fill="' + c('lats') + '"/><polygon points="85,80 74,88 75,110 83,102" fill="' + c('lats') + '"/>' +
         '<line x1="43" y1="68" x2="37" y2="98" stroke="' + c('triceps') + '" stroke-width="7" stroke-linecap="round"/><line x1="97" y1="68" x2="103" y2="98" stroke="' + c('triceps') + '" stroke-width="7" stroke-linecap="round"/>' +
         '<rect x="63" y="104" width="14" height="22" rx="6" fill="' + c('lowerback') + '"/>' +
@@ -219,9 +231,9 @@
     const recent = S.history.slice(-3).reverse();
     const dateLine = new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
     return '<main class="screen with-nav">' +
-      '<div class="stack" style="gap:4px"><span class="eyebrow">' + esc(dateLine) + '</span><h1 class="title shimmer">' + esc(GREETING) + '</h1></div>' +
+      '<div class="stack" style="gap:4px"><span class="eyebrow">' + esc(dateLine) + '</span><h1 class="title sheen">' + esc(GREETING) + '</h1></div>' +
       '<div class="start-wrap">' +
-        '<div class="orb"><span class="halo"></span><span class="ring"></span><span class="ring r2"></span><span class="ring r3"></span><button class="start" data-act="start">' + ICON.play.replace('width="18" height="18"', 'width="40" height="40"') + (S.active ? 'Continue workout' : 'Start workout') + '</button></div>' +
+        '<div class="orb"><button class="start" data-act="start">' + ICON.play.replace('width="18" height="18"', 'width="40" height="40"') + (S.active ? 'Continue workout' : 'Start workout') + '</button></div>' +
         '<div class="muted" style="font-size:14px">' + (last ? 'Last time: ' + esc(last.name || 'Workout') + ', ' + ago(last.startedAt) : 'Your first workout is waiting') + '</div>' +
       '</div>' +
       (needsBackup() ? backupNudge() : '') +
@@ -357,7 +369,7 @@
       '<a class="btn ghost" href="#/new-exercise">+ Add my own exercise</a></main>' + nav('#/exercises');
   }
 
-  const MUSCLE_TARGET = { glutes: 'Glutes', sideglutes: 'Glutes', quads: 'Legs', hamstrings: 'Legs', adductors: 'Legs', calves: 'Legs', lats: 'Back', upperback: 'Back', lowerback: 'Back', chest: 'Chest', shoulders: 'Shoulders', reardelts: 'Shoulders', biceps: 'Arms', triceps: 'Arms', forearms: 'Arms', abs: 'Core', obliques: 'Core' };
+  const MUSCLE_TARGET = { glutes: 'Glutes', sideglutes: 'Glutes', quads: 'Legs', hamstrings: 'Legs', adductors: 'Legs', calves: 'Legs', lats: 'Back', upperback: 'Back', lowerback: 'Back', chest: 'Chest', frontdelts: 'Shoulders', sidedelts: 'Shoulders', reardelts: 'Shoulders', biceps: 'Arms', triceps: 'Arms', forearms: 'Arms', abs: 'Core', obliques: 'Core' };
   function newExerciseScreen() {
     const f = ui.newEx || (ui.newEx = { name: '', p: [], s: [], energy: 2, kind: 'weight' });
     const chips = function (key, act) {
@@ -550,7 +562,7 @@
       if (now && now.best != null && prior != null && now.best > prior) pbs.push(ex(it.exId).name + ': ' + now.best + ' lb');
     });
     return '<div class="sheet-bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="Workout done">' +
-      '<h2 class="title shimmer celebrate-title" style="font-size:32px">Well done, Sophi!</h2>' +
+      '<h2 class="title celebrate-title" style="font-size:32px">Well done, Sophi!</h2>' +
       '<div class="pb-grid"><div class="card stack" style="gap:2px"><span class="small muted">Time</span><span style="font-size:20px;font-weight:700" data-count="' + minutes(w) + '" data-suffix=" min">' + minutes(w) + ' min</span></div>' +
       '<div class="card stack" style="gap:2px"><span class="small muted">Lifted</span><span style="font-size:20px;font-weight:700" data-count="' + v + '" data-suffix=" lb">' + fmtN(v) + ' lb</span></div></div>' +
       (pbs.length ? '<div class="card stack pb-card" style="border-color:#6B5A1E"><div class="row">' + ICON.trophy + '<span style="font-weight:700">New personal bests</span></div>' + pbs.map(function (p) { return '<span class="small">' + esc(p) + '</span>'; }).join('') + '</div>' : '') +
@@ -601,13 +613,7 @@
     clearInterval(timerId);
     if (parts[0] === 'workout' && S.active) timerId = setInterval(function () { const t = $('#timer'); if (t && S.active) t.textContent = clock(S.active); }, 1000);
   }
-  function celebrate() {
-    FX.buzz([30, 60, 30]);
-    FX.countUp($('#app .sheet'));
-    setTimeout(function () { FX.confetti({ x: innerWidth * 0.15, y: innerHeight * 0.35 }, 80); FX.confetti({ x: innerWidth * 0.85, y: innerHeight * 0.35 }, 80); }, 150);
-    setTimeout(function () { FX.rain(3); FX.hearts($('.celebrate-title'), 16); }, 450);
-    const pb = $('.pb-card'); if (pb) setTimeout(function () { FX.confetti(pb, 90, FX.gold); }, 900);
-  }
+  function celebrate() { FX.countUp($('#app .sheet')); }
   function toast(msg) {
     const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; t.setAttribute('role', 'status');
     document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2200);
@@ -642,7 +648,7 @@
     const i = +el.dataset.i, j = +el.dataset.j, v = el.dataset.v, id = el.dataset.id;
     switch (act) {
       case 'start':
-        ui.pickFor = null; FX.confetti(el, 110); FX.buzz(20);
+        ui.pickFor = null;
         if (!S.active) { S.active = newWorkout(); save(); go('#/pick'); } else go('#/workout');
         break;
       case 'pick':
@@ -654,7 +660,7 @@
         break;
       case 'target': ui.target = v; render(); break;
       case 'energy': ui.energy = v; render(); break;
-      case 'done': S.active.items[i].sets[j].done = !S.active.items[i].sets[j].done; save(); el.setAttribute('aria-pressed', S.active.items[i].sets[j].done); el.classList.remove('pop'); void el.offsetWidth; if (S.active.items[i].sets[j].done) { el.classList.add('pop'); FX.sparkle(el); FX.buzz(15); if (S.active.items[i].sets.every(function (x) { return x.done; })) { const card = el.closest('.card'); if (card) { card.classList.remove('all-done'); void card.offsetWidth; card.classList.add('all-done'); } FX.confetti(el, 70); } } break;
+      case 'done': S.active.items[i].sets[j].done = !S.active.items[i].sets[j].done; save(); el.setAttribute('aria-pressed', S.active.items[i].sets[j].done); el.classList.remove('pop'); void el.offsetWidth; if (S.active.items[i].sets[j].done) { el.classList.add('pop'); FX.buzz(8); if (S.active.items[i].sets.every(function (x) { return x.done; })) { const card = el.closest('.card'); if (card) { card.classList.remove('all-done'); void card.offsetWidth; card.classList.add('all-done'); } } } break;
       case 'add-set': {
         const sets = S.active.items[i].sets; const last = sets[sets.length - 1] || {};
         sets.push({ lb: last.lb || '', kg: last.kg || '', reps: '', done: false }); save(); keepScroll(render); break;
@@ -713,7 +719,7 @@
       case 'delete-idea': S.myWorkouts = S.myWorkouts.filter(function (x) { return x.id !== id; }); save(); go('#/ideas'); break;
       case 'prog-target': ui.progTarget = v; render(); break;
       case 'prog-pt': ui.progIdx = +v; keepScroll(render); break;
-      case 'export': FX.hearts(el, 18); exportData(); keepScroll(render); toast('Backup saved'); break;
+      case 'export': exportData(); keepScroll(render); toast('Backup saved'); break;
       case 'back': history.back(); break;
       case 'nx-p': case 'nx-s': { const arr = ui.newEx[act === 'nx-p' ? 'p' : 's'], x = arr.indexOf(v); if (x >= 0) arr.splice(x, 1); else arr.push(v); keepScroll(render); break; }
       case 'nx-energy': ui.newEx.energy = +v; keepScroll(render); break;
@@ -724,7 +730,7 @@
         if (f.kind !== 'cardio' && !f.p.length) { toast('Pick at least one main muscle'); break; }
         const targets = f.kind === 'cardio' ? ['Cardio'] : f.p.concat(f.s).map(function (m) { return MUSCLE_TARGET[m]; }).filter(function (t, n, a) { return a.indexOf(t) === n; });
         S.custom.push({ id: 'c-' + uid(), name: f.name, targets: targets, energy: f.energy, equip: 'Your exercise', kind: f.kind, loads: f.kind === 'cardio' ? { p: [], s: [] } : { p: f.p.slice(), s: f.s.slice() } });
-        save(); ui.newEx = null; FX.confetti(el, 60); toast('Exercise added'); history.back(); break;
+        save(); ui.newEx = null; toast('Exercise added'); history.back(); break;
       }
     }
   });
