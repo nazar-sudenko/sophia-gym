@@ -239,7 +239,7 @@
       '<a class="btn ghost" href="#/new-exercise">+ Add my own exercise</a></main>';
   }
   function exercisesScreen() {
-    return '<main class="screen with-nav"><div class="stack" style="gap:4px"><span class="eyebrow">Everything she can do</span><h1 class="title">Exercises</h1></div>' +
+    return '<main class="screen with-nav"><div class="stack" style="gap:4px"><span class="eyebrow">Everything you can do</span><h1 class="title">Exercises</h1></div>' +
       filtersHtml() + '<div class="stack" id="list">' + listHtml(false) + '</div>' +
       '<a class="btn ghost" href="#/new-exercise">+ Add my own exercise</a></main>' + nav('#/exercises');
   }
@@ -252,7 +252,7 @@
         return '<button class="chip" data-act="nx-target" data-v="' + t + '" aria-pressed="' + (f.targets.indexOf(t) >= 0) + '">' + t + '</button>'; }).join('') + '</div></div>' +
       '<div class="stack"><span class="label">Energy it takes</span><div class="chips">' + [1, 2, 3].map(function (e) {
         return '<button class="chip" data-act="nx-energy" data-v="' + e + '" aria-pressed="' + (f.energy === e) + '">' + energyName[e] + '</button>'; }).join('') + '</div></div>' +
-      '<div class="stack"><span class="label">What she logs</span><div class="chips">' + [['weight', 'Weight + reps'], ['body', 'Reps only'], ['time', 'Seconds'], ['cardio', 'Cardio']].map(function (k) {
+      '<div class="stack"><span class="label">What do you want to track?</span><div class="chips">' + [['weight', 'Weight + reps'], ['body', 'Reps only'], ['time', 'Seconds'], ['cardio', 'Cardio']].map(function (k) {
         return '<button class="chip" data-act="nx-kind" data-v="' + k[0] + '" aria-pressed="' + (f.kind === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div></div>' +
       '<button class="btn big" data-act="nx-save">Save exercise</button></main>';
   }
@@ -291,10 +291,11 @@
     const ids = Object.keys(used).sort(function (a, b) { return used[b] - used[a]; });
     let html = '<main class="screen with-nav"><div class="stack" style="gap:4px"><span class="eyebrow">Look how far you\'ve come</span><h1 class="title">Progress</h1></div>';
     if (!ids.length) {
-      html += '<div class="card empty">Finish a workout and her charts and personal bests show up here.</div>';
+      html += '<div class="card empty">Finish a workout and your charts and personal bests show up here.</div>';
     } else {
       if (!ui.progEx || ids.indexOf(ui.progEx) < 0) ui.progEx = ids[0];
-      html += '<div class="chips">' + ids.slice(0, 12).map(function (id) { return '<button class="chip" data-act="prog-ex" data-v="' + esc(id) + '" aria-pressed="' + (ui.progEx === id) + '">' + esc(ex(id).name) + '</button>'; }).join('') + '</div>';
+      html += '<label class="stack" style="gap:6px"><span class="label">Exercise</span><select class="field picker" id="prog-ex">' + ids.slice().sort(function (a, b) { return ex(a).name.localeCompare(ex(b).name); }).map(function (id) {
+        return '<option value="' + esc(id) + '"' + (ui.progEx === id ? ' selected' : '') + '>' + esc(ex(id).name) + ' (' + used[id] + (used[id] === 1 ? ' time' : ' times') + ')</option>'; }).join('') + '</select></label>';
       html += progressDetail(ui.progEx);
     }
     html += '<div class="card stack" style="margin-top:8px"><h2 class="sub">Backup</h2><span class="small muted">Workouts are saved only on this phone. Save a backup file now and then, so nothing is lost if the phone changes.</span>' +
@@ -497,7 +498,7 @@
       case 'nx-save': {
         const f = ui.newEx; f.name = ($('#nx-name').value || '').trim();
         if (!f.name) { toast('Give it a name first'); break; }
-        S.custom.push({ id: 'c-' + uid(), name: f.name, targets: f.targets.length ? f.targets.slice() : ['Core'], energy: f.energy, equip: 'Her own', kind: f.kind });
+        S.custom.push({ id: 'c-' + uid(), name: f.name, targets: f.targets.length ? f.targets.slice() : ['Core'], energy: f.energy, equip: 'Your exercise', kind: f.kind });
         save(); ui.newEx = null; toast('Exercise added'); history.back(); break;
       }
     }
@@ -533,6 +534,7 @@
     save();
   });
   document.addEventListener('change', function (ev) {
+    if (ev.target.id === 'prog-ex') { ui.progEx = ev.target.value; ui.progIdx = null; render(); return; }
     if (ev.target.id !== 'import' || !ev.target.files[0]) return;
     const rd = new FileReader();
     rd.onload = function () {
