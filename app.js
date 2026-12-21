@@ -214,11 +214,11 @@
       return (ui.target === 'All' || e.targets.indexOf(ui.target) >= 0) &&
         (ui.energy === 'Any' || energyName[e.energy] === ui.energy) &&
         (!q || e.name.toLowerCase().indexOf(q) >= 0);
-    }).sort(function (a, b) { return b.energy - a.energy || a.name.localeCompare(b.name); });
+    }).sort(function (a, b) { return (ui.energy === 'Any' ? b.energy - a.energy : 0) || a.name.localeCompare(b.name); });
   }
   function listHtml(picking) {
     const list = filterList();
-    return '<span class="small muted" style="padding:0 4px">' + list.length + (list.length === 1 ? ' exercise' : ' exercises') + ', most energy first</span>' +
+    return '<span class="small muted" style="padding:0 4px">' + list.length + (list.length === 1 ? ' exercise' : ' exercises') + (ui.energy === 'Any' && list.length > 1 ? ', most energy first' : '') + '</span>' +
       list.map(function (e) {
         const inner = '<div class="stack grow" style="gap:3px"><span style="font-size:15px;font-weight:600">' + esc(e.name) + '</span><span class="small muted">' + esc(e.targets.join(', ')) + (e.equip ? ' · ' + esc(e.equip) : '') + '</span></div>' +
           '<div class="stack" style="gap:4px;align-items:flex-end;flex-shrink:0">' + meter(e.energy) + '<span style="font-size:11px;color:var(--soft)">' + energyName[e.energy] + ' energy</span></div>';
