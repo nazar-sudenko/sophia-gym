@@ -74,7 +74,7 @@ const EXERCISES = [
   { id: 'russian-twist', name: 'Russian twist', targets: ['Core'], energy: 2, equip: 'Bodyweight', kind: 'body' },
   { id: 'plank', name: 'Plank', targets: ['Core'], energy: 2, equip: 'Bodyweight', kind: 'time' },
   { id: 'side-bend', name: 'Dumbbell side bend', targets: ['Core'], energy: 2, equip: 'Dumbbell', kind: 'weight' },
-  { id: 'reverse-crunch', name: 'Reverse crunch', targets: ['Core'], energy: 2, equip: 'Bodyweight', kind: 'body' },
+  { id: 'reverse-core-lift', name: 'Reverse core lift', targets: ['Core'], energy: 2, equip: 'Dip station, lift the hips', kind: 'body' },
   // Cardio
   { id: 'stairmaster', name: 'Stairmaster', targets: ['Cardio', 'Legs'], energy: 3, equip: 'Machine', kind: 'cardio' },
   { id: 'treadmill', name: 'Treadmill', targets: ['Cardio'], energy: 2, equip: 'Machine', kind: 'cardio' },
