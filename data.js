@@ -53,7 +53,7 @@ const EXERCISES = [
   { id: 'cable-lateral', name: 'Cable lateral raise', targets: ['Shoulders'], energy: 3, equip: 'Cable', kind: 'weight' },
   { id: 'barbell-ohp', name: 'Barbell shoulder press', targets: ['Shoulders', 'Arms'], energy: 3, equip: 'Barbell', kind: 'weight' },
   { id: 'kb-snatch', name: 'Kettlebell snatch', targets: ['Shoulders', 'Glutes', 'Legs'], energy: 3, equip: 'Kettlebell', kind: 'weight' },
-  { id: 'skierg', name: 'SkiErg', targets: ['Shoulders', 'Cardio', 'Back'], energy: 2, equip: 'Machine', kind: 'cardio' },
+  { id: 'skier', name: 'Skier', targets: ['Shoulders', 'Back'], energy: 2, equip: 'Rear delts', kind: 'weight' },
   // Arms
   { id: 'bicep-curl', name: 'Bicep curl', targets: ['Arms'], energy: 1, equip: 'Dumbbell', kind: 'weight' },
   { id: 'hammer-curl', name: 'Hammer curl', targets: ['Arms'], energy: 1, equip: 'Dumbbell', kind: 'weight' },
