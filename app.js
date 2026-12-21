@@ -26,14 +26,8 @@
   const energyName = ['', 'Low', 'Medium', 'High'];
   function allExercises() { return EXERCISES.concat(S.custom); }
   function ex(id) { return allExercises().find(function (e) { return e.id === id; }) || { id: id, name: 'Exercise', targets: [], energy: 1, kind: 'weight', equip: '' }; }
-  function allWorkouts() {
-    return WORKOUTS.concat(S.myWorkouts).map(function (w) {
-      const plan = w.plan.map(function (p, i) { return { p: p, i: i }; })
-        .sort(function (x, y) { return ex(y.p[0]).energy - ex(x.p[0]).energy || x.i - y.i; })
-        .map(function (x) { return x.p; });
-      return Object.assign({}, w, { plan: plan });
-    });
-  }
+  function allWorkouts() { return S.myWorkouts; }
+
   function day(ts) { return new Date(ts).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
   function shortDay(ts) { return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
   function ago(ts) {
@@ -124,6 +118,7 @@
     });
     return load;
   }
+  function planAsWorkout(plan) { return { items: plan.map(function (p) { return { exId: p[0], sets: new Array(p[1]).fill(0), cardio: ex(p[0]).kind === 'cardio' ? {} : null }; }) }; }
   const LOAD_COLORS = ['#4ADE80', '#FDE047', '#FB923C', '#F87171'];
   function loadLevel(m, load) { const v = load[m] || 0, r = v / MUSCLES[m].limit; return !v ? 0 : r >= 1 ? 3 : r >= 0.6 ? 2 : 1; }
   function loadColor(m, load) { return LOAD_COLORS[loadLevel(m, load)]; }
@@ -173,14 +168,14 @@
         '<div style="height:6px;border-radius:3px;background:#241E31;overflow:hidden"><div style="height:6px;border-radius:3px;width:' + Math.min(100, r * 100) + '%;background:' + loadColor(m, load) + '"></div></div></div>';
     }).join('');
   }
-  function bodyCard(w) {
+  function bodyCard(w, still) {
     const load = workoutLoad(w);
     const n = Object.keys(load).length;
     const label = 'Body load: ' + (n ? Object.keys(load).map(function (m) { return MUSCLES[m].name + ' ' + fmtSets(load[m]) + ' of ' + MUSCLES[m].limit; }).join(', ') : 'every muscle is ready');
-    return '<button class="card" data-act="body" style="flex-direction:column;gap:10px;padding:12px 14px" aria-label="' + esc(label) + '. Open the full body view">' +
-      '<div class="between" style="width:100%"><span class="label">Body load</span><span class="small" style="color:var(--soft)">See all</span></div>' +
+    return (still ? '<div class="card stack" style="gap:10px;padding:12px 14px" role="img" aria-label="' + esc(label) + '">' : '<button class="card" data-act="body" style="flex-direction:column;gap:10px;padding:12px 14px" aria-label="' + esc(label) + '. Open the full body view">') +
+      '<div class="between" style="width:100%"><span class="label">Body load</span>' + (still ? '' : '<span class="small" style="color:var(--soft)">See all</span>') + '</div>' +
       '<div class="row" style="width:100%;align-items:flex-start;gap:12px"><div class="row" style="gap:2px;flex-shrink:0">' + bodySvg(load, 56, 'front') + bodySvg(load, 56, 'back') + '</div>' +
-      '<div class="stack grow" style="gap:8px;text-align:left">' + (n ? loadBars(load, 4) : '<span class="small muted">Everything is green and ready. Add exercises and watch the muscles fill up.</span>') + '</div></div></button>';
+      '<div class="stack grow" style="gap:8px;text-align:left">' + (n ? loadBars(load, 4) : '<span class="small muted">Everything is green and ready. Add exercises and watch the muscles fill up.</span>') + '</div></div>' + (still ? '</div>' : '</button>');
   }
   function bodySheet() {
     const load = workoutLoad(S.active);
@@ -192,7 +187,7 @@
       '<div class="stack" style="gap:10px">' + (Object.keys(load).length ? loadBars(load) : '<span class="small muted">Nothing worked yet.</span>') + '</div></div></div>';
   }
   function muscleLine(exId) {
-    const l = loadsOf(exId), load = workoutLoad(S.active);
+    const l = loadsOf(exId), load = ui.pickFor === 'build' && S.draft ? workoutLoad(planAsWorkout(S.draft.plan)) : workoutLoad(S.active);
     const dot = function (m, half) { return '<span class="row" style="gap:4px;display:inline-flex"><i style="width:8px;height:8px;border-radius:50%;background:' + loadColor(m, load) + '"></i>' + MUSCLES[m].name + (half ? ' ½' : '') + '</span>'; };
     return l.p.map(function (m) { return dot(m); }).concat(l.s.map(function (m) { return dot(m, true); })).join('');
   }
@@ -200,10 +195,10 @@
   // ---------- Routing ----------
   let ui = { target: 'All', energy: 'Any', q: '', progTarget: 'All', pq: '', ideaTab: 'All', progEx: null, progIdx: null, sheet: null, summary: null };
   function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
-  window.addEventListener('hashchange', function () { ui.sheet = null; ui.progIdx = null; render(); window.scrollTo(0, 0); });
+  window.addEventListener('hashchange', function () { const r = location.hash.slice(2).split('/')[0]; if (r === 'build') ui.pickFor = 'build'; else if (r !== 'pick' && r !== 'new-exercise') ui.pickFor = null; ui.sheet = null; ui.progIdx = null; render(); window.scrollTo(0, 0); });
 
   function nav(cur) {
-    const items = [['#/home', 'Home', ICON.home], ['#/exercises', 'Exercises', ICON.dumbbell], ['#/ideas', 'Ideas', ICON.bulb], ['#/progress', 'Progress', ICON.chart]];
+    const items = [['#/home', 'Home', ICON.home], ['#/exercises', 'Exercises', ICON.dumbbell], ['#/ideas', 'Workouts', ICON.bulb], ['#/progress', 'Progress', ICON.chart]];
     return '<nav class="tabs" aria-label="Main">' + items.map(function (i) {
       return '<a href="' + i[0] + '"' + (cur === i[0] ? ' aria-current="page"' : '') + '>' + i[2] + i[1] + '</a>';
     }).join('') + '</nav>';
@@ -249,7 +244,7 @@
         else body = it.sets.filter(isLogged).map(function (s, j) { return '<div class="between small"><span class="muted">Set ' + (j + 1) + '</span><span>' + (s.lb ? esc(s.lb) + ' lb (' + esc(s.kg) + ' kg)' : (e.kind === 'time' ? '' : 'bodyweight')) + (s.reps ? ' × ' + esc(s.reps) + (e.kind === 'time' ? ' sec' : '') : '') + '</span></div>'; }).join('');
         return '<div class="card stack"><span class="small muted">Exercise ' + (i + 1) + '</span><span style="font-weight:600">' + esc(e.name) + '</span>' + body + '</div>';
       }).join('') +
-      '<button class="btn quiet" data-act="save-template" data-id="' + w.id + '">Save as a workout idea</button>' +
+      '<button class="btn quiet" data-act="save-template" data-id="' + w.id + '">Save as my workout</button>' +
       '<button class="btn danger" data-act="delete-past" data-id="' + w.id + '">Delete this workout</button></main>';
   }
 
@@ -263,7 +258,8 @@
     html += bodyCard(w);
     if (!w.items.length) html += '<div class="empty">Pick your first exercise to get going.</div>';
     w.items.forEach(function (it, i) { html += exerciseCard(it, i, i === w.items.length - 1); });
-    html += '<a class="btn big light" href="#/pick">' + ICON.plus + 'Add exercise ' + (w.items.length + 1) + '</a></main>';
+    html += '<a class="btn big light" href="#/pick">' + ICON.plus + 'Add exercise ' + (w.items.length + 1) + '</a>' +
+      (w.items.length ? '<button class="btn quiet" data-act="save-active">Save as my workout</button>' : '') + '</main>';
     return html;
   }
   function clock(w) {
@@ -339,8 +335,9 @@
         return '<button class="chip" data-act="energy" data-v="' + t + '" aria-pressed="' + (ui.energy === t) + '">' + t + '</button>'; }).join('') + '</div></div>';
   }
   function pickScreen() {
-    const n = S.active ? S.active.items.length + 1 : 1;
-    return '<main class="screen"><div class="between"><h1 class="title" style="font-size:34px">Choose exercise ' + n + '</h1><a class="icon-btn" href="#/workout" aria-label="Close">' + ICON.close + '</a></div>' +
+    const building = ui.pickFor === 'build' && S.draft;
+    const n = building ? S.draft.plan.length + 1 : S.active ? S.active.items.length + 1 : 1;
+    return '<main class="screen"><div class="between"><h1 class="title" style="font-size:34px">Choose exercise ' + n + '</h1><a class="icon-btn" href="' + (building ? '#/build' : '#/workout') + '" aria-label="Close">' + ICON.close + '</a></div>' +
       filtersHtml() + '<div class="stack" id="list">' + listHtml(true) + '</div>' +
       '<a class="btn ghost" href="#/new-exercise">+ Add my own exercise</a></main>';
   }
@@ -364,33 +361,52 @@
   }
 
   function ideasScreen() {
-    const tags = ['All', 'Full body', 'Glutes', 'Upper', 'Cardio', 'Mine'];
-    const list = allWorkouts().filter(function (w) { return ui.ideaTab === 'All' || (ui.ideaTab === 'Mine' ? w.mine : w.tag === ui.ideaTab); });
-    return '<main class="screen with-nav"><div class="stack" style="gap:4px"><span class="eyebrow">Not sure what to do?</span><h1 class="title">Pick a workout</h1>' +
-      '<span class="muted" style="font-size:13px">Each one starts heavy and gets lighter as you tire.</span></div>' +
-      '<div class="chips">' + tags.map(function (t) { return '<button class="chip" data-act="idea-tab" data-v="' + t + '" aria-pressed="' + (ui.ideaTab === t) + '">' + t + '</button>'; }).join('') + '</div>' +
+    const list = allWorkouts();
+    return '<main class="screen with-nav"><div class="stack" style="gap:4px"><span class="eyebrow">Your own plans</span><h1 class="title">My workouts</h1></div>' +
+      '<button class="btn big" data-act="build-new">' + ICON.plus + 'Build a workout</button>' +
       '<div class="stack">' + (list.length ? list.map(function (w) {
-        return '<a class="card between" href="#/idea/' + esc(w.id) + '"><div class="stack" style="gap:3px"><span style="font-size:16px;font-weight:600">' + esc(w.name) + '</span><span class="small muted">' + w.plan.length + ' exercises' + (w.mins ? ' · about ' + w.mins + ' min' : '') + '</span></div>' +
-          bars(w.plan.map(function (p) { return ex(p[0]).energy; })) + '</a>';
-      }).join('') : '<div class="empty">' + (ui.ideaTab === 'Mine' ? 'Save a finished workout as an idea and it shows up here.' : 'Nothing here yet.') + '</div>') + '</div>' +
-      '<div class="row small muted"><span class="bars" style="height:14px" aria-hidden="true"><i style="height:14px;width:5px;background:#A78BFA"></i><i style="height:9px;width:5px;background:#7C5FC9"></i><i style="height:5px;width:5px;background:#574489"></i></span>Bars show the energy each exercise takes, in order.</div></main>' + nav('#/ideas');
+        const load = workoutLoad(planAsWorkout(w.plan));
+        const top = Object.keys(load).sort(function (a, b) { return load[b] / MUSCLES[b].limit - load[a] / MUSCLES[a].limit; }).slice(0, 3).map(function (m) { return MUSCLES[m].name; });
+        return '<a class="card between" href="#/idea/' + esc(w.id) + '"><div class="stack" style="gap:3px;min-width:0"><span style="font-size:16px;font-weight:600">' + esc(w.name) + '</span><span class="small muted">' + w.plan.length + ' exercises' + (top.length ? ' · ' + esc(top.join(', ')) : '') + '</span></div>' +
+          '<div class="row" style="gap:1px;flex-shrink:0">' + bodySvg(load, 22, 'front') + bodySvg(load, 22, 'back') + '</div></a>';
+      }).join('') : '<div class="card empty">No saved workouts yet. Build one here, or save one you just did from its summary.</div>') + '</div></main>' + nav('#/ideas');
+  }
+  function planRows(plan, editable) {
+    return plan.map(function (p, i) {
+      const e = ex(p[0]);
+      const right = e.kind === 'cardio' ? '<span style="font-weight:700;font-size:14px">' + esc(p[2] || '') + (p[2] ? ' min' : 'Cardio') + '</span>' :
+        (editable ? '<div class="row" style="gap:6px"><button class="icon-btn" style="width:36px;height:36px" data-act="plan-sets" data-i="' + i + '" data-v="-1" aria-label="One set less">−</button><span style="font-weight:700;min-width:44px;text-align:center">' + p[1] + ' sets</span><button class="icon-btn" style="width:36px;height:36px" data-act="plan-sets" data-i="' + i + '" data-v="1" aria-label="One set more">+</button></div>'
+          : '<span style="font-weight:700;font-size:14px">' + p[1] + ' sets</span>');
+      return '<div class="card stack" style="gap:8px"><div class="between"><div class="row" style="min-width:0"><span style="width:26px;height:26px;border-radius:50%;background:var(--chip);color:var(--soft-2);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">' + (i + 1) + '</span>' +
+        '<span style="font-size:15px;font-weight:600">' + esc(e.name) + '</span></div>' + (editable ? '<button class="btn sm quiet" data-act="plan-remove" data-i="' + i + '" aria-label="Remove ' + esc(e.name) + '">Remove</button>' : '') + '</div>' +
+        '<div class="between"><span class="small muted">' + energyName[e.energy] + ' energy</span>' + right + '</div></div>';
+    }).join('');
   }
   function ideaScreen(id) {
     const w = allWorkouts().find(function (x) { return x.id === id; });
     if (!w) return ideasScreen();
-    return '<main class="screen"><a class="icon-btn" href="#/ideas" aria-label="Back to all workouts">' + ICON.back + '</a>' +
-      '<div class="stack" style="gap:4px"><h1 class="title">' + esc(w.name) + '</h1><span class="muted" style="font-size:13px">' + w.plan.length + ' exercises' + (w.mins ? ' · about ' + w.mins + ' min' : '') + ' · heavy first</span></div>' +
-      '<div class="stack">' + w.plan.map(function (p, i) {
-        const e = ex(p[0]);
-        const scheme = e.kind === 'cardio' ? p[2] : p[1] + ' × ' + p[2];
-        return '<div class="card row"><span style="width:28px;height:28px;border-radius:50%;background:var(--chip);color:var(--soft-2);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">' + (i + 1) + '</span>' +
-          '<div class="stack grow" style="gap:2px"><span style="font-size:15px;font-weight:600">' + esc(e.name) + '</span><span class="small muted">' + esc(e.targets.join(', ')) + '</span></div>' +
-          '<div class="stack" style="gap:4px;align-items:flex-end;flex-shrink:0"><span style="font-weight:700;font-size:14px">' + esc(scheme) + '</span><span style="font-size:11px;font-weight:600;color:var(--soft)">' + energyName[e.energy] + ' energy</span></div></div>';
-      }).join('') + '</div>' +
+    return '<main class="screen"><a class="icon-btn" href="#/ideas" aria-label="Back to my workouts">' + ICON.back + '</a>' +
+      '<div class="stack" style="gap:4px"><h1 class="title">' + esc(w.name) + '</h1><span class="muted" style="font-size:13px">' + w.plan.length + ' exercises</span></div>' +
+      bodyCard(planAsWorkout(w.plan), true) +
+      '<div class="stack">' + planRows(w.plan, false) + '</div>' +
       '<button class="btn big" data-act="start-idea" data-id="' + esc(w.id) + '">' + ICON.play + 'Start this workout</button>' +
-      (w.mine ? '<button class="btn danger" data-act="delete-idea" data-id="' + esc(w.id) + '">Delete this idea</button>' : '') + '</main>';
+      '<div class="row"><button class="btn quiet grow" data-act="edit-idea" data-id="' + esc(w.id) + '">Edit</button><button class="btn danger grow" data-act="delete-idea" data-id="' + esc(w.id) + '">Delete</button></div></main>';
   }
-
+  function buildScreen() {
+    const d = S.draft;
+    if (!d) return ideasScreen();
+    return '<main class="screen"><div class="row"><a class="icon-btn" href="#/ideas" aria-label="Back to my workouts">' + ICON.back + '</a><h1 class="title" style="font-size:32px">' + (d.editing ? 'Edit workout' : 'Build a workout') + '</h1></div>' +
+      '<label class="stack"><span class="label">Name</span><input class="field" id="draft-name" value="' + esc(d.name) + '" placeholder="e.g. Glutes and back"></label>' +
+      bodyCard(planAsWorkout(d.plan), true) +
+      '<div class="stack">' + (d.plan.length ? planRows(d.plan, true) : '<div class="empty">Add exercises and watch the body fill up.</div>') + '</div>' +
+      '<a class="btn big light" href="#/pick">' + ICON.plus + 'Add exercise ' + (d.plan.length + 1) + '</a>' +
+      '<button class="btn big" data-act="draft-save">Save workout</button></main>';
+  }
+  function saveNameSheet() {
+    return '<div class="sheet-bg" data-act="close-sheet"><div class="sheet" role="dialog" aria-modal="true" aria-label="Save as my workout">' +
+      '<h2 class="sub" style="font-size:18px">Save as my workout</h2><label class="stack"><span class="label">Name</span><input class="field" id="save-name" value="' + esc(ui.saveName || '') + '"></label>' +
+      '<button class="btn big" data-act="save-name-ok">Save</button><button class="btn quiet" data-act="close-sheet">Cancel</button></div></div>';
+  }
   function progressRows() {
     const info = {};
     S.history.forEach(function (w) { w.items.forEach(function (it) {
@@ -517,7 +533,7 @@
       '<div class="card stack" style="gap:2px"><span class="small muted">Lifted</span><span style="font-size:20px;font-weight:700">' + fmtN(v) + ' lb</span></div></div>' +
       (pbs.length ? '<div class="card stack" style="border-color:#6B5A1E"><div class="row">' + ICON.trophy + '<span style="font-weight:700">New personal bests</span></div>' + pbs.map(function (p) { return '<span class="small">' + esc(p) + '</span>'; }).join('') + '</div>' : '') +
       '<button class="btn big" data-act="summary-done">Done</button>' +
-      '<button class="btn quiet" data-act="save-template" data-id="' + w.id + '">Save as a workout idea</button></div></div>';
+      '<button class="btn quiet" data-act="save-template" data-id="' + w.id + '">Save as my workout</button></div></div>';
   }
 
   function finishSheet() {
@@ -541,6 +557,7 @@
       case 'new-exercise': html = newExerciseScreen(); break;
       case 'ideas': html = ideasScreen(); break;
       case 'idea': html = ideaScreen(decodeURIComponent(parts[1] || '')); break;
+      case 'build': html = buildScreen(); break;
       case 'progress': html = parts[1] ? progressExScreen(decodeURIComponent(parts[1])) : progressScreen(); break;
       case 'history': html = historyScreen(); break;
       case 'past': html = pastScreen(parts[1]); break;
@@ -549,6 +566,7 @@
     if (ui.sheet === 'finish') html += finishSheet();
     if (ui.sheet === 'summary') html += summarySheet();
     if (ui.sheet === 'body' && S.active) html += bodySheet();
+    if (ui.sheet === 'save-name') html += saveNameSheet();
     $('#app').innerHTML = html;
     clearInterval(timerId);
     if (parts[0] === 'workout' && S.active) timerId = setInterval(function () { const t = $('#timer'); if (t && S.active) t.textContent = clock(S.active); }, 1000);
@@ -587,11 +605,13 @@
     const i = +el.dataset.i, j = +el.dataset.j, v = el.dataset.v, id = el.dataset.id;
     switch (act) {
       case 'start':
+        ui.pickFor = null;
         if (!S.active) { S.active = newWorkout(); save(); go('#/pick'); } else go('#/workout');
         break;
       case 'pick':
+        if (ui.pickFor === 'build' && S.draft) { S.draft.plan.push([id, ex(id).kind === 'cardio' ? 1 : 2, '']); save(); go('#/build'); break; }
         if (!S.active) S.active = newWorkout();
-        addItem(S.active, id, ex(id).kind === 'cardio' ? 1 : 3);
+        addItem(S.active, id, ex(id).kind === 'cardio' ? 1 : 2);
         save(); go('#/workout');
         setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 30);
         break;
@@ -620,11 +640,29 @@
       case 'save-template': {
         const w = S.history.find(function (x) { return x.id === id; }) || ui.summary;
         if (!w) break;
-        const plan = w.items.map(function (it) { const s = sessionsFor(it.exId, [w])[0] || {}; return it.cardio ? [it.exId, 1, (it.cardio.min || '20') + ' min'] : [it.exId, it.sets.length, String(s.mostReps || 10)]; });
-        plan.sort(function (a, b) { return ex(b[0]).energy - ex(a[0]).energy; });
-        S.myWorkouts.push({ id: 'my-' + uid(), name: (w.name || 'My workout'), tag: 'Mine', mine: true, plan: plan });
-        save(); toast('Saved to Ideas, heavy exercises first');
+        S.myWorkouts.push({ id: 'my-' + uid(), name: (w.name || 'My workout'), plan: w.items.map(function (it) { return it.cardio ? [it.exId, 1, it.cardio.min || ''] : [it.exId, Math.max(1, it.sets.length), '']; }) });
+        save(); toast('Saved to My workouts');
         break;
+      }
+      case 'save-active': ui.saveName = S.active.name || guessName(S.active); ui.sheet = 'save-name'; keepScroll(render); break;
+      case 'save-name-ok': {
+        const name = ($('#save-name').value || '').trim() || 'My workout';
+        S.myWorkouts.push({ id: 'my-' + uid(), name: name, plan: S.active.items.map(function (it) { return it.cardio ? [it.exId, 1, it.cardio.min || ''] : [it.exId, Math.max(1, it.sets.length), '']; }) });
+        if (!S.active.name) S.active.name = name;
+        save(); ui.sheet = null; keepScroll(render); toast('Saved to My workouts'); break;
+      }
+      case 'build-new': S.draft = { name: '', plan: [] }; save(); go('#/build'); break;
+      case 'edit-idea': { const w = S.myWorkouts.find(function (x) { return x.id === id; }); S.draft = { id: w.id, editing: true, name: w.name, plan: w.plan.map(function (p) { return p.slice(); }) }; save(); go('#/build'); break; }
+      case 'plan-sets': { const p = S.draft.plan[i]; p[1] = Math.max(1, Math.min(8, p[1] + (+v))); save(); keepScroll(render); break; }
+      case 'plan-remove': S.draft.plan.splice(i, 1); save(); keepScroll(render); break;
+      case 'draft-save': {
+        const d = S.draft; d.name = ($('#draft-name').value || '').trim();
+        if (!d.plan.length) { toast('Add at least one exercise'); break; }
+        if (!d.name) { toast('Give it a name first'); $('#draft-name').focus(); break; }
+        const rec = { id: d.id || 'my-' + uid(), name: d.name, plan: d.plan };
+        const k = S.myWorkouts.findIndex(function (x) { return x.id === rec.id; });
+        if (k >= 0) S.myWorkouts[k] = rec; else S.myWorkouts.push(rec);
+        S.draft = null; ui.pickFor = null; save(); toast('Workout saved'); go('#/idea/' + rec.id); break;
       }
       case 'delete-past': S.history = S.history.filter(function (x) { return x.id !== id; }); save(); go('#/history'); break;
       case 'idea-tab': ui.ideaTab = v; render(); break;
@@ -632,7 +670,7 @@
         const t = allWorkouts().find(function (x) { return x.id === id; });
         if (S.active && S.active.items.length) { toast('Finish the current workout first'); go('#/workout'); break; }
         S.active = newWorkout(t.name);
-        t.plan.forEach(function (p) { addItem(S.active, p[0], p[1], p[2].replace(' min', '').replace(' sec', '')); });
+        t.plan.forEach(function (p) { addItem(S.active, p[0], p[1], String(p[2] || '')); });
         save(); go('#/workout'); break;
       }
       case 'delete-idea': S.myWorkouts = S.myWorkouts.filter(function (x) { return x.id !== id; }); save(); go('#/ideas'); break;
@@ -664,6 +702,7 @@
     const el = ev.target;
     if (el.id === 'q') { ui.q = el.value; const l = $('#list'); if (l) l.innerHTML = listHtml(location.hash.indexOf('pick') >= 0); return; }
     if (el.id === 'pq') { ui.pq = el.value; const l = $('#plist'); if (l) l.innerHTML = progressList(); return; }
+    if (el.id === 'draft-name' && S.draft) { S.draft.name = el.value; save(); return; }
     if (el.id === 'nx-name') { ui.newEx.name = el.value; return; }
     const f = el.dataset.f;
     if (!f || !S.active) return;

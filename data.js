@@ -22,7 +22,7 @@ const EXERCISES = [
   { id: 'cable-kickback', name: 'Cable kickback', targets: ['Glutes'], energy: 2, equip: 'Cable', kind: 'weight' },
   { id: 'hip-abduction', name: 'Abductor machine', targets: ['Glutes'], energy: 1, equip: 'Machine', kind: 'weight' },
   { id: 'hip-adduction', name: 'Adductor machine', targets: ['Legs'], energy: 1, equip: 'Machine', kind: 'weight' },
-  { id: 'leg-curl', name: 'Leg curl', targets: ['Legs'], energy: 1, equip: 'Machine', kind: 'weight' },
+  { id: 'leg-curl', name: 'Hamstring curl machine', targets: ['Legs'], energy: 2, equip: 'Machine', kind: 'weight' },
   { id: 'leg-extension', name: 'Leg extension', targets: ['Legs'], energy: 2, equip: 'Machine', kind: 'weight' },
   { id: 'calf-raise', name: 'Calf raise', targets: ['Legs'], energy: 1, equip: 'Machine', kind: 'weight' },
   // Back
@@ -84,16 +84,5 @@ const EXERCISES = [
   { id: 'rower', name: 'Rowing machine', targets: ['Cardio', 'Back'], energy: 3, equip: 'Machine', kind: 'cardio' }
 ];
 
-// Ready-made workouts, heavy first. plan: [exerciseId, sets, reps/minutes text]
-const WORKOUTS = [
-  { id: 'full-a', name: 'Full body A', tag: 'Full body', mins: 50, plan: [
-    ['hip-thrust', 4, '10'], ['goblet-squat', 3, '10'], ['lat-pulldown', 3, '10'], ['shoulder-press', 3, '10'], ['cable-kickback', 3, '12'], ['dead-bug', 3, '12'] ] },
-  { id: 'full-b', name: 'Full body B', tag: 'Full body', mins: 50, plan: [
-    ['rdl', 4, '8'], ['reverse-lunge', 3, '10'], ['seated-row', 3, '10'], ['db-press', 3, '10'], ['hip-abduction', 3, '15'], ['plank', 3, '45 sec'] ] },
-  { id: 'glutes', name: 'Glutes & hamstrings', tag: 'Glutes', mins: 50, plan: [
-    ['rdl', 4, '8'], ['hip-thrust', 4, '10'], ['bulgarian', 3, '10'], ['cable-kickback', 3, '12'], ['hip-abduction', 3, '15'] ] },
-  { id: 'upper', name: 'Upper body', tag: 'Upper', mins: 45, plan: [
-    ['pull-up', 3, '8'], ['shoulder-press', 3, '10'], ['seated-row', 3, '10'], ['lateral-raise', 3, '12'], ['bicep-curl', 3, '12'], ['tricep-pushdown', 3, '12'] ] },
-  { id: 'cardio-core', name: 'Cardio & core', tag: 'Cardio', mins: 40, plan: [
-    ['stairmaster', 1, '20 min'], ['incline-walk', 1, '10 min'], ['plank', 3, '45 sec'], ['sit-up', 3, '15'] ] }
-];
+// No ready-made workouts: she builds and saves her own (My workouts in the app).
+const WORKOUTS = [];

@@ -1,28 +1,28 @@
 // Muscle groups and how each exercise loads them.
 // Each set counts 1 for every main muscle (p) and 0.5 for every helper muscle (s).
-// limit = recommended number of these counted sets for one workout.
-// Limits follow Jeff Nippard: about 6-8 hard sets per muscle per workout, 10-12 for
-// glutes, quads and back (jeffnippard.com, 'Junk volume'), in line with Remmert et al.
-// (Sports Medicine 2026): growth levels off around 11 counted sets per muscle per session.
+// limit = recommended counted sets for one workout. Set with Justice after testing
+// her real workouts (usually 2, sometimes 3 sets per exercise): a hard day should
+// reach the limit. Big muscles 7, medium 5, small 4 (Jeff Nippard: about 6 hard sets
+// per muscle per workout is where most of the benefit is).
 
 const MUSCLES = {
-  glutes:     { name: 'Glutes',       limit: 14 }, // she loves glutes: a bit more room than Nippard's 12
-  sideglutes: { name: 'Side glutes',  limit: 8 },
-  quads:      { name: 'Quads',        limit: 12 },
-  hamstrings: { name: 'Hamstrings',   limit: 8 },
-  adductors:  { name: 'Inner thighs', limit: 6 },
-  calves:     { name: 'Calves',       limit: 6 },
-  lats:       { name: 'Lats',         limit: 12 },
-  upperback:  { name: 'Upper back',   limit: 12 },
-  lowerback:  { name: 'Lower back',   limit: 6 },
-  chest:      { name: 'Chest',        limit: 8 },
-  shoulders:  { name: 'Shoulders',    limit: 8 },
-  reardelts:  { name: 'Rear delts',   limit: 6 },
-  biceps:     { name: 'Biceps',       limit: 8 },
-  triceps:    { name: 'Triceps',      limit: 8 },
-  forearms:   { name: 'Forearms',     limit: 6 },
-  abs:        { name: 'Abs',          limit: 8 },
-  obliques:   { name: 'Obliques',     limit: 6 }
+  glutes:     { name: 'Glutes',       limit: 7 },
+  sideglutes: { name: 'Side glutes',  limit: 5 },
+  quads:      { name: 'Quads',        limit: 7 },
+  hamstrings: { name: 'Hamstrings',   limit: 5 },
+  adductors:  { name: 'Inner thighs', limit: 4 },
+  calves:     { name: 'Calves',       limit: 4 },
+  lats:       { name: 'Lats',         limit: 7 },
+  upperback:  { name: 'Upper back',   limit: 7 },
+  lowerback:  { name: 'Lower back',   limit: 4 },
+  chest:      { name: 'Chest',        limit: 5 },
+  shoulders:  { name: 'Shoulders',    limit: 5 },
+  reardelts:  { name: 'Rear delts',   limit: 4 },
+  biceps:     { name: 'Biceps',       limit: 5 },
+  triceps:    { name: 'Triceps',      limit: 5 },
+  forearms:   { name: 'Forearms',     limit: 4 },
+  abs:        { name: 'Abs',          limit: 5 },
+  obliques:   { name: 'Obliques',     limit: 4 }
 };
 
 const LOADS = {
