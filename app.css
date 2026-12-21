@@ -152,8 +152,71 @@ body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-event
 .pb-card { border-color: #8A7432 !important; }
 nav.tabs a { transition: color .3s ease; }
 
+/* ---------- Funky, still luxury ---------- */
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes turn { to { --ang: 360deg; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes aurora { 0% { transform: translate(0,0) rotate(0deg) scale(1); } 50% { transform: translate(5%,-4%) rotate(10deg) scale(1.1); } 100% { transform: translate(-5%,4%) rotate(-8deg) scale(1.05); } }
+@keyframes hue { 0%, 100% { filter: hue-rotate(0deg); } 50% { filter: hue-rotate(28deg); } }
+@keyframes sheen-loop { 0%, 55% { background-position: 100% 0; } 100% { background-position: 0% 0; } }
+@keyframes tilt-in { from { opacity: 0; transform: perspective(800px) translateY(26px) rotateX(14deg) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes bar-sheen { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes check-draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+@keyframes lift { 0% { transform: translateY(0); } 50% { transform: translateY(-4px); } 100% { transform: translateY(-2px); } }
+
+/* Moving aurora behind everything: purple, plum and a hint of gold */
+body::before { inset: -25%;
+  background: radial-gradient(38% 28% at 18% 18%, rgba(124,58,237,.30), transparent 70%),
+              radial-gradient(32% 26% at 86% 32%, rgba(217,70,239,.16), transparent 70%),
+              radial-gradient(28% 20% at 70% 70%, rgba(250,204,21,.06), transparent 70%),
+              radial-gradient(45% 32% at 40% 98%, rgba(91,33,182,.32), transparent 70%);
+  animation: aurora 16s ease-in-out infinite alternate, hue 22s ease-in-out infinite; }
+
+/* Greeting: lilac-and-gold sheen that sweeps through every few seconds */
+.sheen { background: linear-gradient(100deg, #F4F0FF 0%, #F4F0FF 38%, #E9D5FF 44%, #F5D58A 50%, #F0ABFC 56%, #F4F0FF 62%, #F4F0FF 100%);
+  background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen-loop 6s ease-in-out infinite; }
+
+/* Start: a slowly turning purple-and-gold halo, and a gold bead orbiting the hairline ring */
+.orb .halo { position: absolute; inset: -30px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 0deg, #7C3AED, #D946EF, #F5D58A, #8B5CF6, #4C1D95, #7C3AED); filter: blur(30px); opacity: .45; animation: spin 9s linear infinite; }
+.orb .orbit { position: absolute; inset: -16px; border-radius: 50%; pointer-events: none; animation: spin 7s linear infinite; }
+.orb .orbit i { position: absolute; top: -3px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #F5D58A; box-shadow: 0 0 10px #F5D58A, 0 0 20px rgba(245,213,138,.6); }
+.orb .start { position: relative; z-index: 1; overflow: hidden; }
+.orb .start::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: linear-gradient(120deg, transparent 38%, rgba(255,255,255,.22) 50%, transparent 62%); background-size: 300% 100%; animation: sheen-loop 5s ease-in-out infinite; }
+
+/* Screens: cards swing in with a gentle 3D tilt */
+.enter .card, .enter .chips, .enter .start-wrap, .enter .btn.big { animation: tilt-in .6s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i, 0) * 50ms); }
+
+/* The exercise she is on gets a turning purple-gold border */
+.card.live { border-color: transparent; background: linear-gradient(var(--card), var(--card)) padding-box,
+  conic-gradient(from var(--ang), #5B3BA8, #D946EF, #F5D58A, #7C3AED, #5B3BA8) border-box; animation: turn 6s linear infinite; }
+.enter .card.live { animation: tilt-in .6s cubic-bezier(.22,1,.36,1) both, turn 6s linear infinite; animation-delay: calc(var(--i, 0) * 50ms), 0s; }
+
+/* Ticks: gradient fill and the check draws itself */
+.done[aria-pressed="true"] { background: linear-gradient(135deg, #8B5CF6, #C026D3); border-color: transparent; box-shadow: 0 6px 18px rgba(192,38,211,.35); }
+.done[aria-pressed="true"] path { stroke-dasharray: 24; animation: check-draw .35s ease-out both; }
+
+/* Chips and main buttons: rich gradients */
+.chip[aria-pressed="true"] { background: linear-gradient(135deg, #7C3AED, #A21CAF); border-color: transparent; box-shadow: 0 4px 14px rgba(162,28,175,.35); }
+.btn:not(.quiet):not(.ghost):not(.danger):not(.light) { background: linear-gradient(135deg, #7C3AED, #9333EA 55%, #A21CAF); background-size: 160% 160%; }
+
+/* Body load bars shimmer softly */
+.bar-fill { position: relative; overflow: hidden; }
+.bar-fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%); background-size: 200% 100%; animation: bar-sheen 2.8s ease-in-out infinite; }
+
+/* Navigation: the active tab lifts and glows */
+nav.tabs a[aria-current="page"] svg { animation: lift .5s cubic-bezier(.34,1.56,.64,1) both; filter: drop-shadow(0 0 6px rgba(167,139,250,.75)); }
+nav.tabs a[aria-current="page"]::after { content: ''; position: absolute; bottom: 0; left: 35%; right: 35%; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #8B5CF6, #F5D58A); box-shadow: 0 0 8px rgba(245,213,138,.6); }
+
+/* Finish: gold personal-best card with a turning gold border */
+.pb-card { border-color: transparent !important; background: linear-gradient(#1A150C, #1A150C) padding-box, conic-gradient(from var(--ang), #8A7432, #F5D58A, #FFF3C4, #8A7432) border-box; animation: turn 4s linear infinite; }
+.celebrate-title { background: linear-gradient(100deg, #F4F0FF 0%, #F4F0FF 38%, #E9D5FF 44%, #F5D58A 50%, #F0ABFC 56%, #F4F0FF 62%, #F4F0FF 100%); background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 4px; animation: rise .7s cubic-bezier(.22,1,.36,1) both, sheen-loop 4s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .enter .chart path { stroke-dashoffset: 0; }
-  .sheen { color: var(--ink); background: none; }
+  .sheen, .celebrate-title { color: var(--ink); background: none; }
+  .orb .orbit, .bar-fill::after, .orb .start::after { display: none; }
 }

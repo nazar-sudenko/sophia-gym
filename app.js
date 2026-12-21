@@ -178,7 +178,7 @@
     return ms.slice(0, max || ms.length).map(function (m) {
       const r = load[m] / MUSCLES[m].limit;
       return '<div class="stack" style="gap:4px"><div class="between small"><span style="font-weight:600">' + MUSCLES[m].name + '</span><span style="color:' + (r >= 1 ? '#FCA5A5' : 'var(--soft)') + ';font-weight:600">' + setsLeft(m, load) + '</span></div>' +
-        '<div style="height:6px;border-radius:3px;background:#241E31;overflow:hidden"><div style="height:6px;border-radius:3px;width:' + Math.min(100, r * 100) + '%;background:' + loadColor(m, load) + '"></div></div></div>';
+        '<div style="height:6px;border-radius:3px;background:#241E31;overflow:hidden"><div style="height:6px;border-radius:3px;width:' + Math.min(100, r * 100) + '%;background:' + loadColor(m, load) + '" class="bar-fill"></div></div></div>';
     }).join('');
   }
   function setsLeft(m, load) {
@@ -233,7 +233,7 @@
     return '<main class="screen with-nav">' +
       '<div class="stack" style="gap:4px"><span class="eyebrow">' + esc(dateLine) + '</span><h1 class="title sheen">' + esc(GREETING) + '</h1></div>' +
       '<div class="start-wrap">' +
-        '<div class="orb"><button class="start" data-act="start">' + ICON.play.replace('width="18" height="18"', 'width="40" height="40"') + (S.active ? 'Continue workout' : 'Start workout') + '</button></div>' +
+        '<div class="orb"><span class="halo"></span><span class="orbit"><i></i></span><button class="start" data-act="start">' + ICON.play.replace('width="18" height="18"', 'width="40" height="40"') + (S.active ? 'Continue workout' : 'Start workout') + '</button></div>' +
         '<div class="muted" style="font-size:14px">' + (last ? 'Last time: ' + esc(last.name || 'Workout') + ', ' + ago(last.startedAt) : 'Your first workout is waiting') + '</div>' +
       '</div>' +
       (needsBackup() ? backupNudge() : '') +
@@ -293,7 +293,7 @@
     const e = ex(it.exId);
     const prev = lastTime(it.exId);
     const best = bestLb(it.exId);
-    let html = '<section class="card hi stack" style="gap:12px" data-i="' + i + '">' +
+    let html = '<section class="card hi stack' + (open ? ' live' : '') + '" style="gap:12px" data-i="' + i + '">' +
       '<div class="between" style="align-items:flex-start"><div class="stack grow" style="gap:4px">' +
         '<span class="label" style="color:var(--soft)">Exercise ' + (i + 1) + '</span>' +
         '<h2 class="ex-name">' + esc(e.name) + '</h2>' +
