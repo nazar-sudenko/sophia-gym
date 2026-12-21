@@ -8,7 +8,7 @@ const EXERCISES = [
   // Glutes and legs
   { id: 'hip-thrust', name: 'Hip thrust', targets: ['Glutes'], energy: 3, equip: 'Barbell', kind: 'weight' },
   { id: 'rdl', name: 'Romanian deadlift', targets: ['Glutes', 'Legs', 'Back'], energy: 3, equip: 'Barbell', kind: 'weight' },
-  { id: 'deadlift', name: 'Deadlift', targets: ['Back', 'Legs', 'Glutes'], energy: 3, equip: 'Barbell', kind: 'weight' },
+  { id: 'hex-deadlift', name: 'Hex bar deadlift', targets: ['Back', 'Legs', 'Glutes'], energy: 3, equip: 'Hex bar', kind: 'weight' },
   { id: 'squat', name: 'Squat', targets: ['Legs', 'Glutes'], energy: 3, equip: 'Barbell', kind: 'weight' },
   { id: 'bulgarian', name: 'Bulgarian split squat', targets: ['Legs', 'Glutes'], energy: 3, equip: 'Dumbbell', kind: 'weight' },
   { id: 'goblet-squat', name: 'Goblet squat', targets: ['Legs', 'Glutes'], energy: 3, equip: 'Dumbbell', kind: 'weight' },
@@ -28,8 +28,12 @@ const EXERCISES = [
   // Back
   { id: 'pull-up', name: 'Assisted pull-up', targets: ['Back', 'Arms'], energy: 3, equip: 'Machine', kind: 'weight' },
   { id: 'bent-row', name: 'Bent-over row', targets: ['Back'], energy: 2, equip: 'Barbell', kind: 'weight' },
-  { id: 'lat-pulldown', name: 'Lat pulldown', targets: ['Back', 'Arms'], energy: 2, equip: 'Cable', kind: 'weight' },
-  { id: 'seated-row', name: 'Seated row', targets: ['Back'], energy: 2, equip: 'Cable', kind: 'weight' },
+  { id: 'lat-pulldown', name: 'Lat pulldown', targets: ['Back', 'Arms'], energy: 3, equip: 'Cable', kind: 'weight' },
+  { id: 'seated-row', name: 'Seated cable row', targets: ['Back'], energy: 3, equip: 'Cable', kind: 'weight' },
+  { id: 'one-arm-cable-row', name: 'One-arm seated cable row', targets: ['Back'], energy: 3, equip: 'Cable', kind: 'weight' },
+  { id: 'one-arm-pulldown', name: 'One-arm lat pulldown', targets: ['Back', 'Arms'], energy: 3, equip: 'Cable', kind: 'weight' },
+  { id: 'cable-pullover', name: 'Cable pullover', targets: ['Back'], energy: 2, equip: 'Cable', kind: 'weight' },
+  { id: 'shrug', name: 'Shrugs', targets: ['Back', 'Shoulders'], energy: 1, equip: 'Dumbbell', kind: 'weight' },
   { id: 'db-row', name: 'One-arm dumbbell row', targets: ['Back'], energy: 2, equip: 'Dumbbell', kind: 'weight' },
   { id: 'back-ext', name: 'Back extension', targets: ['Back'], energy: 1, equip: 'Bench', kind: 'body' },
   { id: 'face-pull', name: 'Face pull', targets: ['Back', 'Shoulders'], energy: 1, equip: 'Cable', kind: 'weight' },
