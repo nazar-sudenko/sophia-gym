@@ -106,3 +106,31 @@ nav.tabs a[aria-current="page"] { color: var(--soft); font-weight: 600; }
 .toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); background: var(--ink); color: #1A1029; padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 14px; z-index: 20; }
 .picker { appearance: none; -webkit-appearance: none; height: 50px; font-size: 16px; padding: 0 44px 0 14px; border-radius: 14px; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23C4B5FD' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; border-color: var(--line); }
 .picker option { background: #15121E; color: #F4F0FF; }
+
+/* ---------- Motion ---------- */
+.btn, .chip, .card, .icon-btn, .done, .start { transition: transform .15s ease, background-color .2s ease, border-color .2s ease, opacity .2s ease; }
+.btn:active, .chip:active, button.card:active, a.card:active, .icon-btn:active, .done:active { transform: scale(.97); }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slide-up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 10px rgba(124,58,237,.14), 0 0 0 22px rgba(124,58,237,.07), 0 24px 60px rgba(109,40,217,.55); }
+  50% { box-shadow: 0 0 0 14px rgba(124,58,237,.18), 0 0 0 30px rgba(124,58,237,.06), 0 24px 70px rgba(109,40,217,.7); } }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes shine { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+.enter > .stack:first-child, .enter > .row:first-child, .enter > .between:first-child, .enter > .topbar { animation: fade .3s ease both; }
+.enter .card, .enter .chips, .enter .start-wrap, .enter .btn.big { animation: rise .38s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 35ms); }
+.start { animation: glow 3.2s ease-in-out infinite; }
+.sheet-bg.enter { animation: fade .2s ease both; }
+.sheet-bg.enter .sheet { animation: slide-up .32s cubic-bezier(.2,.8,.2,1) both; }
+.sheet-bg.enter .sheet div[style*="height:6px;border-radius:3px;width"] { transform-origin: left; animation: grow .6s cubic-bezier(.2,.7,.2,1) both; animation-delay: .15s; }
+.done.pop { animation: pop .3s ease; }
+.toast { animation: toast-in .25s ease both; }
+.enter .chart path { stroke-dasharray: 600; stroke-dashoffset: 600; animation: draw 1s ease forwards .1s; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.nudge { background: linear-gradient(110deg, #15121E 30%, #231a38 50%, #15121E 70%); background-size: 200% 100%; animation: shine 3s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .enter .chart path { stroke-dashoffset: 0; }
+}

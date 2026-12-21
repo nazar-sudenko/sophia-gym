@@ -102,6 +102,7 @@
   function loadsOf(exId) {
     if (LOADS[exId]) return LOADS[exId];
     const e = ex(exId);
+    if (e.loads) return e.loads;
     if (e.kind === 'cardio') return { p: [], s: [] };
     const p = []; e.targets.forEach(function (t) { (TARGET_MUSCLES[t] || []).forEach(function (m) { if (p.indexOf(m) < 0) p.push(m); }); });
     return { p: p, s: [] };
@@ -223,6 +224,7 @@
         '<button class="start" data-act="start">' + ICON.play.replace('width="18" height="18"', 'width="40" height="40"') + (S.active ? 'Continue workout' : 'Start workout') + '</button>' +
         '<div class="muted" style="font-size:14px">' + (last ? 'Last time: ' + esc(last.name || 'Workout') + ', ' + ago(last.startedAt) : 'Your first workout is waiting') + '</div>' +
       '</div>' +
+      (needsBackup() ? backupNudge() : '') +
       (recent.length ? '<div class="stack" style="gap:12px"><div class="between"><h2 class="sub">Recent workouts</h2><a href="#/history" style="font-size:13px">See all</a></div>' +
         recent.map(workoutRow).join('') + '</div>' : '') +
       '</main>' + nav('#/home');
@@ -355,16 +357,23 @@
       '<a class="btn ghost" href="#/new-exercise">+ Add my own exercise</a></main>' + nav('#/exercises');
   }
 
+  const MUSCLE_TARGET = { glutes: 'Glutes', sideglutes: 'Glutes', quads: 'Legs', hamstrings: 'Legs', adductors: 'Legs', calves: 'Legs', lats: 'Back', upperback: 'Back', lowerback: 'Back', chest: 'Chest', shoulders: 'Shoulders', reardelts: 'Shoulders', biceps: 'Arms', triceps: 'Arms', forearms: 'Arms', abs: 'Core', obliques: 'Core' };
   function newExerciseScreen() {
-    const f = ui.newEx || (ui.newEx = { name: '', targets: [], energy: 2, kind: 'weight' });
+    const f = ui.newEx || (ui.newEx = { name: '', p: [], s: [], energy: 2, kind: 'weight' });
+    const chips = function (key, act) {
+      return '<div class="chips">' + Object.keys(MUSCLES).map(function (m) {
+        const other = key === 'p' ? f.s : f.p;
+        return '<button class="chip" data-act="' + act + '" data-v="' + m + '" aria-pressed="' + (f[key].indexOf(m) >= 0) + '"' + (other.indexOf(m) >= 0 ? ' disabled style="opacity:.35"' : '') + '>' + MUSCLES[m].name + '</button>'; }).join('') + '</div>';
+    };
     return '<main class="screen"><div class="row"><button class="icon-btn" data-act="back" aria-label="Back">' + ICON.back + '</button><h1 class="title" style="font-size:32px">New exercise</h1></div>' +
       '<label class="stack"><span class="label">Name</span><input class="field" id="nx-name" value="' + esc(f.name) + '" placeholder="e.g. Cable pull-through"></label>' +
-      '<div class="stack"><span class="label">Targets</span><div class="chips">' + TARGETS.map(function (t) {
-        return '<button class="chip" data-act="nx-target" data-v="' + t + '" aria-pressed="' + (f.targets.indexOf(t) >= 0) + '">' + t + '</button>'; }).join('') + '</div></div>' +
-      '<div class="stack"><span class="label">Energy it takes</span><div class="chips">' + [1, 2, 3].map(function (e) {
-        return '<button class="chip" data-act="nx-energy" data-v="' + e + '" aria-pressed="' + (f.energy === e) + '">' + energyName[e] + '</button>'; }).join('') + '</div></div>' +
       '<div class="stack"><span class="label">What do you want to track?</span><div class="chips">' + [['weight', 'Weight + reps'], ['body', 'Reps only'], ['time', 'Seconds'], ['cardio', 'Cardio']].map(function (k) {
         return '<button class="chip" data-act="nx-kind" data-v="' + k[0] + '" aria-pressed="' + (f.kind === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div></div>' +
+      (f.kind === 'cardio' ? '' :
+        '<div class="stack"><span class="label">Main muscles</span><span class="small muted">The ones you feel working the most. Each set counts fully for them.</span>' + chips('p', 'nx-p') + '</div>' +
+        '<div class="stack"><span class="label">Helper muscles</span><span class="small muted">The ones that help out. Each set counts half for them.</span>' + chips('s', 'nx-s') + '</div>') +
+      '<div class="stack"><span class="label">Energy it takes</span><div class="chips">' + [1, 2, 3].map(function (e) {
+        return '<button class="chip" data-act="nx-energy" data-v="' + e + '" aria-pressed="' + (f.energy === e) + '">' + energyName[e] + '</button>'; }).join('') + '</div></div>' +
       '<button class="btn big" data-act="nx-save">Save exercise</button></main>';
   }
 
@@ -525,6 +534,11 @@
     return html;
   }
 
+  const BACKUP_MSG = "Please save your data so it doesn't get wiped accidentally my love!";
+  function needsBackup() { return S.history.length - (S.backupCount || 0) >= 3; }
+  function backupNudge() {
+    return '<div class="card stack nudge" style="border-color:var(--purple-line);gap:10px"><span style="font-size:14px;line-height:1.45">' + esc(BACKUP_MSG) + '</span><button class="btn sm" data-act="export">Save backup file</button></div>';
+  }
   function summarySheet() {
     const w = ui.summary;
     const v = volume(w);
@@ -540,6 +554,7 @@
       '<div class="pb-grid"><div class="card stack" style="gap:2px"><span class="small muted">Time</span><span style="font-size:20px;font-weight:700">' + minutes(w) + ' min</span></div>' +
       '<div class="card stack" style="gap:2px"><span class="small muted">Lifted</span><span style="font-size:20px;font-weight:700">' + fmtN(v) + ' lb</span></div></div>' +
       (pbs.length ? '<div class="card stack" style="border-color:#6B5A1E"><div class="row">' + ICON.trophy + '<span style="font-weight:700">New personal bests</span></div>' + pbs.map(function (p) { return '<span class="small">' + esc(p) + '</span>'; }).join('') + '</div>' : '') +
+      (needsBackup() ? backupNudge() : '') +
       '<button class="btn big" data-act="summary-done">Done</button>' +
       '<button class="btn quiet" data-act="save-template" data-id="' + w.id + '">Save as my workout</button></div></div>';
   }
@@ -553,7 +568,7 @@
   }
 
   // ---------- Render ----------
-  let timerId = null;
+  let timerId = null, lastRoute = null, lastSheet = null;
   function render() {
     const h = location.hash || '#/home';
     const parts = h.slice(2).split('/');
@@ -576,6 +591,13 @@
     if (ui.sheet === 'body' && S.active) html += bodySheet();
     if (ui.sheet === 'save-name') html += saveNameSheet();
     $('#app').innerHTML = html;
+    const route = parts.join('/');
+    if (route !== lastRoute) {
+      const main = $('#app main');
+      if (main) { main.classList.add('enter'); main.querySelectorAll('.card, .chips, .start-wrap, .btn.big').forEach(function (el, n) { el.style.setProperty('--i', Math.min(n, 12)); }); }
+    }
+    if (ui.sheet && ui.sheet !== lastSheet) { const sb = $('#app .sheet-bg'); if (sb) sb.classList.add('enter'); }
+    lastRoute = route; lastSheet = ui.sheet;
     clearInterval(timerId);
     if (parts[0] === 'workout' && S.active) timerId = setInterval(function () { const t = $('#timer'); if (t && S.active) t.textContent = clock(S.active); }, 1000);
   }
@@ -625,7 +647,7 @@
         break;
       case 'target': ui.target = v; render(); break;
       case 'energy': ui.energy = v; render(); break;
-      case 'done': S.active.items[i].sets[j].done = !S.active.items[i].sets[j].done; save(); el.setAttribute('aria-pressed', S.active.items[i].sets[j].done); break;
+      case 'done': S.active.items[i].sets[j].done = !S.active.items[i].sets[j].done; save(); el.setAttribute('aria-pressed', S.active.items[i].sets[j].done); el.classList.remove('pop'); void el.offsetWidth; if (S.active.items[i].sets[j].done) el.classList.add('pop'); break;
       case 'add-set': {
         const sets = S.active.items[i].sets; const last = sets[sets.length - 1] || {};
         sets.push({ lb: last.lb || '', kg: last.kg || '', reps: '', done: false }); save(); keepScroll(render); break;
@@ -684,15 +706,17 @@
       case 'delete-idea': S.myWorkouts = S.myWorkouts.filter(function (x) { return x.id !== id; }); save(); go('#/ideas'); break;
       case 'prog-target': ui.progTarget = v; render(); break;
       case 'prog-pt': ui.progIdx = +v; keepScroll(render); break;
-      case 'export': exportData(); break;
+      case 'export': exportData(); keepScroll(render); toast('Backup saved'); break;
       case 'back': history.back(); break;
-      case 'nx-target': { const t = ui.newEx.targets, k = t.indexOf(v); if (k >= 0) t.splice(k, 1); else t.push(v); render(); break; }
-      case 'nx-energy': ui.newEx.energy = +v; render(); break;
-      case 'nx-kind': ui.newEx.kind = v; render(); break;
+      case 'nx-p': case 'nx-s': { const arr = ui.newEx[act === 'nx-p' ? 'p' : 's'], x = arr.indexOf(v); if (x >= 0) arr.splice(x, 1); else arr.push(v); keepScroll(render); break; }
+      case 'nx-energy': ui.newEx.energy = +v; keepScroll(render); break;
+      case 'nx-kind': ui.newEx.kind = v; keepScroll(render); break;
       case 'nx-save': {
         const f = ui.newEx; f.name = ($('#nx-name').value || '').trim();
         if (!f.name) { toast('Give it a name first'); break; }
-        S.custom.push({ id: 'c-' + uid(), name: f.name, targets: f.targets.length ? f.targets.slice() : ['Core'], energy: f.energy, equip: 'Your exercise', kind: f.kind });
+        if (f.kind !== 'cardio' && !f.p.length) { toast('Pick at least one main muscle'); break; }
+        const targets = f.kind === 'cardio' ? ['Cardio'] : f.p.concat(f.s).map(function (m) { return MUSCLE_TARGET[m]; }).filter(function (t, n, a) { return a.indexOf(t) === n; });
+        S.custom.push({ id: 'c-' + uid(), name: f.name, targets: targets, energy: f.energy, equip: 'Your exercise', kind: f.kind, loads: f.kind === 'cardio' ? { p: [], s: [] } : { p: f.p.slice(), s: f.s.slice() } });
         save(); ui.newEx = null; toast('Exercise added'); history.back(); break;
       }
     }
@@ -742,6 +766,7 @@
     rd.readAsText(ev.target.files[0]);
   });
   function exportData() {
+    S.backupCount = S.history.length; save();
     const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
