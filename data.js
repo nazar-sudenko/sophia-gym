@@ -17,7 +17,7 @@ const EXERCISES = [
   { id: 'step-up', name: 'Step-up', targets: ['Legs', 'Glutes'], energy: 2, equip: 'Dumbbell', kind: 'weight' },
   { id: 'smith-squat', name: 'Smith machine squat', targets: ['Legs', 'Glutes'], energy: 2, equip: 'Machine', kind: 'weight' },
   { id: 'glute-bridge', name: 'Glute bridge', targets: ['Glutes'], energy: 1, equip: 'Bodyweight', kind: 'body' },
-  { id: 'cable-kickback', name: 'Cable kickback', targets: ['Glutes'], energy: 1, equip: 'Cable', kind: 'weight' },
+  { id: 'cable-kickback', name: 'Cable kickback', targets: ['Glutes'], energy: 2, equip: 'Cable', kind: 'weight' },
   { id: 'hip-abduction', name: 'Hip abduction', targets: ['Glutes'], energy: 1, equip: 'Machine', kind: 'weight' },
   { id: 'hip-adduction', name: 'Hip adduction', targets: ['Legs'], energy: 1, equip: 'Machine', kind: 'weight' },
   { id: 'leg-curl', name: 'Leg curl', targets: ['Legs'], energy: 1, equip: 'Machine', kind: 'weight' },
@@ -29,7 +29,7 @@ const EXERCISES = [
   { id: 'lat-pulldown', name: 'Lat pulldown', targets: ['Back', 'Arms'], energy: 2, equip: 'Cable', kind: 'weight' },
   { id: 'seated-row', name: 'Seated row', targets: ['Back'], energy: 2, equip: 'Cable', kind: 'weight' },
   { id: 'db-row', name: 'One-arm dumbbell row', targets: ['Back'], energy: 2, equip: 'Dumbbell', kind: 'weight' },
-  { id: 'back-ext', name: 'Back extension', targets: ['Back', 'Glutes'], energy: 1, equip: 'Bench', kind: 'body' },
+  { id: 'back-ext', name: 'Back extension', targets: ['Back'], energy: 1, equip: 'Bench', kind: 'body' },
   { id: 'face-pull', name: 'Face pull', targets: ['Back', 'Shoulders'], energy: 1, equip: 'Cable', kind: 'weight' },
   // Chest
   { id: 'bench-press', name: 'Bench press', targets: ['Chest', 'Arms'], energy: 3, equip: 'Barbell', kind: 'weight' },
