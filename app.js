@@ -96,9 +96,9 @@
   }
 
   // ---------- Routing ----------
-  let ui = { target: 'All', energy: 'Any', q: '', ideaTab: 'All', progEx: null, progIdx: null, sheet: null, summary: null };
+  let ui = { target: 'All', energy: 'Any', q: '', progTarget: 'All', pq: '', ideaTab: 'All', progEx: null, progIdx: null, sheet: null, summary: null };
   function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
-  window.addEventListener('hashchange', function () { ui.sheet = null; render(); window.scrollTo(0, 0); });
+  window.addEventListener('hashchange', function () { ui.sheet = null; ui.progIdx = null; render(); window.scrollTo(0, 0); });
 
   function nav(cur) {
     const items = [['#/home', 'Home', ICON.home], ['#/exercises', 'Exercises', ICON.dumbbell], ['#/ideas', 'Ideas', ICON.bulb], ['#/progress', 'Progress', ICON.chart]];
@@ -285,22 +285,62 @@
       (w.mine ? '<button class="btn danger" data-act="delete-idea" data-id="' + esc(w.id) + '">Delete this idea</button>' : '') + '</main>';
   }
 
+  function progressRows() {
+    const info = {};
+    S.history.forEach(function (w) { w.items.forEach(function (it) {
+      if (!(it.sets.some(isLogged) || (it.cardio && num(it.cardio.min) != null))) return;
+      const r = info[it.exId] || (info[it.exId] = { id: it.exId, n: 0, last: 0 });
+      r.n++; if (w.startedAt > r.last) r.last = w.startedAt;
+    }); });
+    return Object.keys(info).map(function (k) { return info[k]; });
+  }
+  function rowStats(id) {
+    const e = ex(id), all = sessionsFor(id), cardio = e.kind === 'cardio';
+    const val = function (s) { return cardio ? s.min : (s.best != null ? s.best : s.mostReps); };
+    const unit = cardio ? 'min' : (all.some(function (s) { return s.best != null; }) ? 'lb' : 'reps');
+    const vals = all.map(val).filter(function (v) { return v != null; });
+    const last = vals[vals.length - 1], first = vals[0];
+    const pts = vals.slice(-8);
+    let spark = '';
+    if (pts.length > 1) {
+      const lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts), sp = Math.max(hi - lo, 1);
+      spark = '<svg width="64" height="26" viewBox="0 0 64 26" aria-hidden="true"><path d="' + pts.map(function (v, i) { return (i ? 'L' : 'M') + (2 + i * 60 / (pts.length - 1)).toFixed(1) + ' ' + (23 - (v - lo) / sp * 20).toFixed(1); }).join(' ') + '" fill="none" stroke="#A78BFA" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+    }
+    const diff = last != null && first != null ? r1(last - first) : 0;
+    return { now: last != null ? last + ' ' + unit : '', diff: diff > 0 ? '+' + diff + ' ' + unit : '', spark: spark };
+  }
   function progressScreen() {
-    const used = {};
-    S.history.forEach(function (w) { w.items.forEach(function (it) { if (it.sets.some(isLogged) || (it.cardio && num(it.cardio.min) != null)) used[it.exId] = (used[it.exId] || 0) + 1; }); });
-    const ids = Object.keys(used).sort(function (a, b) { return used[b] - used[a]; });
+    const rows = progressRows();
     let html = '<main class="screen with-nav"><div class="stack" style="gap:4px"><span class="eyebrow">Look how far you\'ve come</span><h1 class="title">Progress</h1></div>';
-    if (!ids.length) {
+    if (!rows.length) {
       html += '<div class="card empty">Finish a workout and your charts and personal bests show up here.</div>';
     } else {
-      if (!ui.progEx || ids.indexOf(ui.progEx) < 0) ui.progEx = ids[0];
-      html += '<label class="stack" style="gap:6px"><span class="label">Exercise</span><select class="field picker" id="prog-ex">' + ids.slice().sort(function (a, b) { return ex(a).name.localeCompare(ex(b).name); }).map(function (id) {
-        return '<option value="' + esc(id) + '"' + (ui.progEx === id ? ' selected' : '') + '>' + esc(ex(id).name) + ' (' + used[id] + (used[id] === 1 ? ' time' : ' times') + ')</option>'; }).join('') + '</select></label>';
-      html += progressDetail(ui.progEx);
+      const present = TARGETS.filter(function (t) { return rows.some(function (r) { return ex(r.id).targets.indexOf(t) >= 0; }); });
+      if (ui.progTarget !== 'All' && present.indexOf(ui.progTarget) < 0) ui.progTarget = 'All';
+      html += '<label class="search">' + ICON.search + '<span class="sr">Find an exercise</span><input id="pq" type="search" placeholder="Find an exercise" value="' + esc(ui.pq) + '" autocomplete="off"></label>' +
+        '<div class="chips">' + ['All'].concat(present).map(function (t) { return '<button class="chip" data-act="prog-target" data-v="' + t + '" aria-pressed="' + (ui.progTarget === t) + '">' + t + '</button>'; }).join('') + '</div>' +
+        '<div class="stack" id="plist">' + progressList() + '</div>';
     }
-    html += '<div class="card stack" style="margin-top:8px"><h2 class="sub">Backup</h2><span class="small muted">Workouts are saved only on this phone. Save a backup file now and then, so nothing is lost if the phone changes.</span>' +
+    html += '<div class="card stack" style="margin-top:8px"><h2 class="sub">Backup</h2><span class="small muted">Your workouts are saved only on this phone. Save a backup file now and then, so nothing is lost if you change phones.</span>' +
       '<div class="row"><button class="btn sm quiet grow" data-act="export">Save backup file</button><label class="btn sm quiet grow" style="cursor:pointer">Restore backup<input type="file" accept="application/json,.json" id="import" class="sr"></label></div></div>';
     return html + '</main>' + nav('#/progress');
+  }
+  function progressList() {
+    const q = ui.pq.trim().toLowerCase();
+    const rows = progressRows().filter(function (r) {
+      const e = ex(r.id);
+      return (ui.progTarget === 'All' || e.targets.indexOf(ui.progTarget) >= 0) && (!q || e.name.toLowerCase().indexOf(q) >= 0);
+    }).sort(function (a, b) { return b.last - a.last; });
+    if (!rows.length) return '<div class="empty">No exercises match.</div>';
+    return '<span class="small muted" style="padding:0 4px">Most recent first</span>' + rows.map(function (r) {
+      const st = rowStats(r.id);
+      return '<a class="card between" href="#/progress/' + encodeURIComponent(r.id) + '"><div class="stack grow" style="gap:3px"><span style="font-size:15px;font-weight:600">' + esc(ex(r.id).name) + '</span>' +
+        '<span class="small muted">' + esc(st.now) + ' · ' + shortDay(r.last) + '</span></div>' +
+        '<div class="row" style="flex-shrink:0;gap:8px">' + (st.diff ? '<span style="font-size:12px;font-weight:700;color:#C4B5FD">' + esc(st.diff) + '</span>' : '') + st.spark + '</div></a>';
+    }).join('');
+  }
+  function progressExScreen(id) {
+    return '<main class="screen"><div class="row"><a class="icon-btn" href="#/progress" aria-label="Back to progress">' + ICON.back + '</a><h1 class="title" style="font-size:32px">' + esc(ex(id).name) + '</h1></div>' + progressDetail(id) + '</main>';
   }
   function progressDetail(id) {
     const e = ex(id);
@@ -317,7 +357,7 @@
       const W = 326, x0 = 44, x1 = 314;
       const xy = pts.map(function (p, i) { return { x: pts.length === 1 ? (x0 + x1) / 2 : x0 + i * (x1 - x0) / (pts.length - 1), y: 120 - ((val(p) - lo) / span) * 100 }; });
       const path = xy.map(function (p, i) { return (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join(' ');
-      html += '<section class="card stack"><div class="between"><h2 class="sub muted">' + esc(e.name) + '</h2><span class="small muted">Last ' + pts.length + (pts.length === 1 ? ' session' : ' sessions') + '</span></div>' +
+      html += '<section class="card stack"><div class="between"><h2 class="sub muted">Your trend</h2><span class="small muted">Last ' + pts.length + (pts.length === 1 ? ' session' : ' sessions') + '</span></div>' +
         '<div class="row" style="align-items:baseline"><span class="big-num">' + vals[idx] + ' ' + unit + '</span><span class="muted" style="font-size:13px">' + shortDay(pts[idx].at) + '</span></div>' +
         '<svg class="chart" viewBox="0 0 ' + W + ' 150" role="img" aria-label="' + esc(e.name) + ' from ' + lo + ' to ' + hi + ' ' + unit + '">' +
         '<line x1="0" y1="20" x2="' + W + '" y2="20" stroke="#241E31"/><line x1="0" y1="70" x2="' + W + '" y2="70" stroke="#241E31"/><line x1="0" y1="120" x2="' + W + '" y2="120" stroke="#3A3150"/>' +
@@ -395,7 +435,7 @@
       case 'new-exercise': html = newExerciseScreen(); break;
       case 'ideas': html = ideasScreen(); break;
       case 'idea': html = ideaScreen(decodeURIComponent(parts[1] || '')); break;
-      case 'progress': html = progressScreen(); break;
+      case 'progress': html = parts[1] ? progressExScreen(decodeURIComponent(parts[1])) : progressScreen(); break;
       case 'history': html = historyScreen(); break;
       case 'past': html = pastScreen(parts[1]); break;
       default: html = homeScreen();
@@ -488,7 +528,7 @@
         save(); go('#/workout'); break;
       }
       case 'delete-idea': S.myWorkouts = S.myWorkouts.filter(function (x) { return x.id !== id; }); save(); go('#/ideas'); break;
-      case 'prog-ex': ui.progEx = v; ui.progIdx = null; render(); break;
+      case 'prog-target': ui.progTarget = v; render(); break;
       case 'prog-pt': ui.progIdx = +v; keepScroll(render); break;
       case 'export': exportData(); break;
       case 'back': history.back(); break;
@@ -515,6 +555,7 @@
   document.addEventListener('input', function (ev) {
     const el = ev.target;
     if (el.id === 'q') { ui.q = el.value; const l = $('#list'); if (l) l.innerHTML = listHtml(location.hash.indexOf('pick') >= 0); return; }
+    if (el.id === 'pq') { ui.pq = el.value; const l = $('#plist'); if (l) l.innerHTML = progressList(); return; }
     if (el.id === 'nx-name') { ui.newEx.name = el.value; return; }
     const f = el.dataset.f;
     if (!f || !S.active) return;
@@ -534,7 +575,6 @@
     save();
   });
   document.addEventListener('change', function (ev) {
-    if (ev.target.id === 'prog-ex') { ui.progEx = ev.target.value; ui.progIdx = null; render(); return; }
     if (ev.target.id !== 'import' || !ev.target.files[0]) return;
     const rd = new FileReader();
     rd.onload = function () {
