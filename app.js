@@ -157,21 +157,29 @@
     return '<svg width="' + w + '" height="' + Math.round(w * 300 / 140) + '" viewBox="0 0 140 300" aria-hidden="true">' + base + m + '</svg>';
   }
   function legendHtml() {
-    return '<div class="row small" style="flex-wrap:wrap;gap:10px;color:var(--muted);font-size:11px">' + [['Ready', 0], ['Working', 1], ['Almost done', 2], ['At limit', 3]].map(function (x) {
+    return '<div class="row small" style="flex-wrap:wrap;gap:10px;color:var(--muted);font-size:11px">' + [['Fresh', 0], ['Working', 1], ['Almost done', 2], ['Done for today', 3]].map(function (x) {
       return '<span class="row" style="gap:5px"><i style="width:10px;height:10px;border-radius:3px;background:' + LOAD_COLORS[x[1]] + '"></i>' + x[0] + '</span>'; }).join('') + '</div>';
   }
   function loadBars(load, max) {
     const ms = Object.keys(load).sort(function (a, b) { return load[b] / MUSCLES[b].limit - load[a] / MUSCLES[a].limit; });
     return ms.slice(0, max || ms.length).map(function (m) {
       const r = load[m] / MUSCLES[m].limit;
-      return '<div class="stack" style="gap:4px"><div class="between small"><span style="font-weight:600">' + MUSCLES[m].name + '</span><span style="color:' + (r >= 1 ? '#FCA5A5' : 'var(--soft)') + ';font-weight:600">' + fmtSets(load[m]) + ' / ' + MUSCLES[m].limit + '</span></div>' +
+      return '<div class="stack" style="gap:4px"><div class="between small"><span style="font-weight:600">' + MUSCLES[m].name + '</span><span style="color:' + (r >= 1 ? '#FCA5A5' : 'var(--soft)') + ';font-weight:600">' + setsLeft(m, load) + '</span></div>' +
         '<div style="height:6px;border-radius:3px;background:#241E31;overflow:hidden"><div style="height:6px;border-radius:3px;width:' + Math.min(100, r * 100) + '%;background:' + loadColor(m, load) + '"></div></div></div>';
     }).join('');
+  }
+  function setsLeft(m, load) {
+    const v = load[m] || 0, left = MUSCLES[m].limit - v;
+    if (!v) return 'Fresh';
+    if (left <= 0) return 'Done for today';
+    const whole = Math.floor(left), half = left - whole >= 0.5;
+    const txt = (whole ? whole : '') + (half ? '½' : '');
+    return txt + (left <= 1 ? ' set left' : ' sets left');
   }
   function bodyCard(w, still) {
     const load = workoutLoad(w);
     const n = Object.keys(load).length;
-    const label = 'Body load: ' + (n ? Object.keys(load).map(function (m) { return MUSCLES[m].name + ' ' + fmtSets(load[m]) + ' of ' + MUSCLES[m].limit; }).join(', ') : 'every muscle is ready');
+    const label = 'Body load: ' + (n ? Object.keys(load).map(function (m) { return MUSCLES[m].name + ', ' + setsLeft(m, load); }).join('; ') : 'every muscle is ready');
     return (still ? '<div class="card stack" style="gap:10px;padding:12px 14px" role="img" aria-label="' + esc(label) + '">' : '<button class="card" data-act="body" style="flex-direction:column;gap:10px;padding:12px 14px" aria-label="' + esc(label) + '. Open the full body view">') +
       '<div class="between" style="width:100%"><span class="label">Body load</span>' + (still ? '' : '<span class="small" style="color:var(--soft)">See all</span>') + '</div>' +
       '<div class="row" style="width:100%;align-items:flex-start;gap:12px"><div class="row" style="gap:2px;flex-shrink:0">' + bodySvg(load, 56, 'front') + bodySvg(load, 56, 'back') + '</div>' +
@@ -183,7 +191,7 @@
       '<div class="between"><h2 class="title" style="font-size:30px">Body load</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">' + ICON.close + '</button></div>' +
       '<div class="row" style="justify-content:space-around"><div class="stack" style="align-items:center;gap:4px">' + bodySvg(load, 120, 'front') + '<span class="small muted">Front</span></div>' +
       '<div class="stack" style="align-items:center;gap:4px">' + bodySvg(load, 120, 'back') + '<span class="small muted">Back</span></div></div>' + legendHtml() +
-      '<span class="small muted">Each set counts 1 for the main muscle and ½ for helpers. The limit is roughly where extra sets stop helping that muscle grow.</span>' +
+      '<details class="small muted"><summary style="cursor:pointer;color:var(--soft)">How does this work?</summary><p style="margin:8px 0 0;line-height:1.5">Every set you add counts for the muscles it works: a full set for the main muscle, half a set for the helpers. Each muscle can take a certain number of sets in one workout before extra sets stop helping it grow, so the app shows how many are left. Green is fresh, yellow is working, orange is almost done, red is done for today.</p></details>' +
       '<div class="stack" style="gap:10px">' + (Object.keys(load).length ? loadBars(load) : '<span class="small muted">Nothing worked yet.</span>') + '</div></div></div>';
   }
   function muscleLine(exId) {
