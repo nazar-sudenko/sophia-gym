@@ -1,0 +1,78 @@
+// Built-in exercise list and ready-made workouts.
+// energy: 1 = low, 2 = medium, 3 = high (how much energy the exercise takes to do).
+// kind: 'weight' (weight + reps), 'body' (reps, weight optional), 'cardio' (minutes, level, distance), 'time' (seconds held).
+
+const TARGETS = ['Glutes', 'Legs', 'Back', 'Chest', 'Shoulders', 'Arms', 'Core', 'Cardio'];
+
+const EXERCISES = [
+  // Glutes and legs
+  { id: 'hip-thrust', name: 'Hip thrust', targets: ['Glutes'], energy: 3, equip: 'Barbell', kind: 'weight' },
+  { id: 'rdl', name: 'Romanian deadlift', targets: ['Glutes', 'Legs', 'Back'], energy: 3, equip: 'Barbell', kind: 'weight' },
+  { id: 'deadlift', name: 'Deadlift', targets: ['Back', 'Legs', 'Glutes'], energy: 3, equip: 'Barbell', kind: 'weight' },
+  { id: 'squat', name: 'Squat', targets: ['Legs', 'Glutes'], energy: 3, equip: 'Barbell', kind: 'weight' },
+  { id: 'bulgarian', name: 'Bulgarian split squat', targets: ['Legs', 'Glutes'], energy: 3, equip: 'Dumbbell', kind: 'weight' },
+  { id: 'goblet-squat', name: 'Goblet squat', targets: ['Legs', 'Glutes'], energy: 2, equip: 'Dumbbell', kind: 'weight' },
+  { id: 'leg-press', name: 'Leg press', targets: ['Legs', 'Glutes'], energy: 2, equip: 'Machine', kind: 'weight' },
+  { id: 'walking-lunge', name: 'Walking lunge', targets: ['Legs', 'Glutes'], energy: 2, equip: 'Dumbbell', kind: 'weight' },
+  { id: 'step-up', name: 'Step-up', targets: ['Legs', 'Glutes'], energy: 2, equip: 'Dumbbell', kind: 'weight' },
+  { id: 'smith-squat', name: 'Smith machine squat', targets: ['Legs', 'Glutes'], energy: 2, equip: 'Machine', kind: 'weight' },
+  { id: 'glute-bridge', name: 'Glute bridge', targets: ['Glutes'], energy: 1, equip: 'Bodyweight', kind: 'body' },
+  { id: 'cable-kickback', name: 'Cable kickback', targets: ['Glutes'], energy: 1, equip: 'Cable', kind: 'weight' },
+  { id: 'hip-abduction', name: 'Hip abduction', targets: ['Glutes'], energy: 1, equip: 'Machine', kind: 'weight' },
+  { id: 'hip-adduction', name: 'Hip adduction', targets: ['Legs'], energy: 1, equip: 'Machine', kind: 'weight' },
+  { id: 'leg-curl', name: 'Leg curl', targets: ['Legs'], energy: 1, equip: 'Machine', kind: 'weight' },
+  { id: 'leg-extension', name: 'Leg extension', targets: ['Legs'], energy: 1, equip: 'Machine', kind: 'weight' },
+  { id: 'calf-raise', name: 'Calf raise', targets: ['Legs'], energy: 1, equip: 'Machine', kind: 'weight' },
+  // Back
+  { id: 'pull-up', name: 'Assisted pull-up', targets: ['Back', 'Arms'], energy: 3, equip: 'Machine', kind: 'weight' },
+  { id: 'bent-row', name: 'Bent-over row', targets: ['Back'], energy: 2, equip: 'Barbell', kind: 'weight' },
+  { id: 'lat-pulldown', name: 'Lat pulldown', targets: ['Back', 'Arms'], energy: 2, equip: 'Cable', kind: 'weight' },
+  { id: 'seated-row', name: 'Seated row', targets: ['Back'], energy: 2, equip: 'Cable', kind: 'weight' },
+  { id: 'db-row', name: 'One-arm dumbbell row', targets: ['Back'], energy: 2, equip: 'Dumbbell', kind: 'weight' },
+  { id: 'back-ext', name: 'Back extension', targets: ['Back', 'Glutes'], energy: 1, equip: 'Bench', kind: 'body' },
+  { id: 'face-pull', name: 'Face pull', targets: ['Back', 'Shoulders'], energy: 1, equip: 'Cable', kind: 'weight' },
+  // Chest
+  { id: 'bench-press', name: 'Bench press', targets: ['Chest', 'Arms'], energy: 3, equip: 'Barbell', kind: 'weight' },
+  { id: 'db-press', name: 'Dumbbell chest press', targets: ['Chest', 'Arms'], energy: 2, equip: 'Dumbbell', kind: 'weight' },
+  { id: 'chest-press', name: 'Chest press machine', targets: ['Chest', 'Arms'], energy: 2, equip: 'Machine', kind: 'weight' },
+  { id: 'push-up', name: 'Push-up', targets: ['Chest', 'Arms'], energy: 2, equip: 'Bodyweight', kind: 'body' },
+  { id: 'chest-fly', name: 'Chest fly', targets: ['Chest'], energy: 1, equip: 'Machine', kind: 'weight' },
+  // Shoulders
+  { id: 'shoulder-press', name: 'Shoulder press', targets: ['Shoulders', 'Arms'], energy: 2, equip: 'Dumbbell', kind: 'weight' },
+  { id: 'arnold-press', name: 'Arnold press', targets: ['Shoulders'], energy: 2, equip: 'Dumbbell', kind: 'weight' },
+  { id: 'lateral-raise', name: 'Lateral raise', targets: ['Shoulders'], energy: 1, equip: 'Dumbbell', kind: 'weight' },
+  { id: 'rear-delt', name: 'Rear delt fly', targets: ['Shoulders', 'Back'], energy: 1, equip: 'Dumbbell', kind: 'weight' },
+  // Arms
+  { id: 'bicep-curl', name: 'Bicep curl', targets: ['Arms'], energy: 1, equip: 'Dumbbell', kind: 'weight' },
+  { id: 'hammer-curl', name: 'Hammer curl', targets: ['Arms'], energy: 1, equip: 'Dumbbell', kind: 'weight' },
+  { id: 'tricep-pushdown', name: 'Tricep pushdown', targets: ['Arms'], energy: 1, equip: 'Cable', kind: 'weight' },
+  { id: 'tricep-ext', name: 'Overhead tricep extension', targets: ['Arms'], energy: 1, equip: 'Dumbbell', kind: 'weight' },
+  // Core
+  { id: 'cable-crunch', name: 'Cable crunch', targets: ['Core'], energy: 1, equip: 'Cable', kind: 'weight' },
+  { id: 'leg-raise', name: 'Hanging leg raise', targets: ['Core'], energy: 2, equip: 'Bar', kind: 'body' },
+  { id: 'dead-bug', name: 'Dead bug', targets: ['Core'], energy: 1, equip: 'Bodyweight', kind: 'body' },
+  { id: 'sit-up', name: 'Sit-up', targets: ['Core'], energy: 1, equip: 'Bodyweight', kind: 'body' },
+  { id: 'russian-twist', name: 'Russian twist', targets: ['Core'], energy: 1, equip: 'Bodyweight', kind: 'body' },
+  { id: 'plank', name: 'Plank', targets: ['Core'], energy: 1, equip: 'Bodyweight', kind: 'time' },
+  // Cardio
+  { id: 'stairmaster', name: 'Stairmaster', targets: ['Cardio', 'Legs'], energy: 3, equip: 'Machine', kind: 'cardio' },
+  { id: 'treadmill', name: 'Treadmill', targets: ['Cardio'], energy: 2, equip: 'Machine', kind: 'cardio' },
+  { id: 'incline-walk', name: 'Treadmill incline walk', targets: ['Cardio', 'Legs'], energy: 2, equip: 'Machine', kind: 'cardio' },
+  { id: 'bike', name: 'Exercise bike', targets: ['Cardio', 'Legs'], energy: 2, equip: 'Machine', kind: 'cardio' },
+  { id: 'elliptical', name: 'Elliptical', targets: ['Cardio'], energy: 2, equip: 'Machine', kind: 'cardio' },
+  { id: 'rower', name: 'Rowing machine', targets: ['Cardio', 'Back'], energy: 3, equip: 'Machine', kind: 'cardio' }
+];
+
+// Ready-made workouts, heavy first. plan: [exerciseId, sets, reps/minutes text]
+const WORKOUTS = [
+  { id: 'full-a', name: 'Full body A', tag: 'Full body', mins: 50, plan: [
+    ['hip-thrust', 4, '10'], ['goblet-squat', 3, '10'], ['lat-pulldown', 3, '10'], ['shoulder-press', 3, '10'], ['cable-kickback', 3, '12'], ['dead-bug', 3, '12'] ] },
+  { id: 'full-b', name: 'Full body B', tag: 'Full body', mins: 50, plan: [
+    ['rdl', 4, '8'], ['walking-lunge', 3, '12'], ['seated-row', 3, '10'], ['db-press', 3, '10'], ['hip-abduction', 3, '15'], ['plank', 3, '45 sec'] ] },
+  { id: 'glutes', name: 'Glutes & hamstrings', tag: 'Glutes', mins: 50, plan: [
+    ['rdl', 4, '8'], ['hip-thrust', 4, '10'], ['bulgarian', 3, '10'], ['cable-kickback', 3, '12'], ['hip-abduction', 3, '15'] ] },
+  { id: 'upper', name: 'Upper body', tag: 'Upper', mins: 45, plan: [
+    ['pull-up', 3, '8'], ['shoulder-press', 3, '10'], ['seated-row', 3, '10'], ['lateral-raise', 3, '12'], ['bicep-curl', 3, '12'], ['tricep-pushdown', 3, '12'] ] },
+  { id: 'cardio-core', name: 'Cardio & core', tag: 'Cardio', mins: 40, plan: [
+    ['stairmaster', 1, '20 min'], ['incline-walk', 1, '10 min'], ['plank', 3, '45 sec'], ['sit-up', 3, '15'] ] }
+];
